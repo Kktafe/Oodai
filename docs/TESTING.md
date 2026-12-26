@@ -12,6 +12,8 @@
 
 Coverage below the limits in `vitest.config.ts` fails the build.
 
+Folder backup is tested in a normal browser profile. Chrome 153 crashes when a private (incognito) window stores a folder, so use the installed app or a normal tab.
+
 ## By hand, on a phone, before a release
 
 Automatic tests use desktop Chromium with a phone-sized screen. These need a real phone:

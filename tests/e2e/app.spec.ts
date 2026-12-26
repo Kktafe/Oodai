@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { chromium, expect, test } from '@playwright/test';
 import { seed } from './helpers';
 
 test('text typed without any button survives a killed tab', async ({ page, context }) => {
@@ -107,7 +107,9 @@ test('backup with a password, erase, then restore', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'standard');
   await page.goto('./#/topics'); await expect(page.getByText('Payments gateway migration')).toBeVisible();
 });
-test('backs up to a chosen folder and remembers it', async ({ page }) => {
+test('backs up to a chosen folder and remembers it', async ({ baseURL }) => {
+  // An installed app uses a normal profile. Chrome 153 crashes when a private window stores a folder, so the usual test page cannot be used.
+  const context = await chromium.launchPersistentContext('', { baseURL, viewport: { width: 407, height: 800 } }), page = await context.newPage();
   // The system folder window cannot be driven by a test, so the browser's private folder stands in.
   await page.addInitScript(() => { Object.assign(window, { showDirectoryPicker: async () => (await navigator.storage.getDirectory()).getDirectoryHandle('My backups', { create: true }) }); });
   await page.goto('./#/settings/backup'); await page.getByRole('button', { name: 'Choose a backup folder' }).click();
@@ -115,6 +117,7 @@ test('backs up to a chosen folder and remembers it', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Back up to My backups' })).toBeVisible();
   const files = await page.evaluate(async () => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('My backups'), out: string[] = []; for await (const [n, h] of (d as unknown as { entries: () => AsyncIterable<[string, FileSystemFileHandle]> }).entries()) out.push(n, await (await h.getFile()).text()); return out; });
   expect(files[0]).toMatch(/^oodai-backup-\d{4}-\d\d-\d\d\.json$/); expect(files[1]).toContain('"app":"oodai"');
+  await context.close();
 });
 test('a template starts a topic with its steps', async ({ page }) => {
   await page.goto('./#/plan/tpl-decision'); await page.getByRole('button', { name: 'Start a topic' }).click();

@@ -16,5 +16,7 @@ export default ts.config(
       'no-eval': 'error', '@typescript-eslint/no-implied-eval': 'error',
     },
   },
+  // Test tools bring their own copy of the browser types, so a cast is needed with some versions and not with others.
+  { files: ['tests/**/*.ts'], rules: { '@typescript-eslint/no-unnecessary-type-assertion': 'off' } },
   { files: ['eslint.config.js'], ...ts.configs.disableTypeChecked },
 );
