@@ -91,7 +91,7 @@ describe('agent hand-over', () => {
     const b = agentBrief(i, newTopic({ title: 'Gateway', credit: 'Secret Name', assignedBy: 'Secret Boss' }), newAgent({ name: 'Alpha', purpose: 'Testing' }));
     expect(b).toContain('Passes at twice peak'); expect(b).toContain('Testing'); expect(b).toContain('Do not guess'); expect(b).not.toContain('Secret');
   });
-  it('starts with four agent places', () => { expect(starter().agents.map((a) => a.name)).toEqual(['Alpha', 'K', 'Quick', 'Agent 4']); });
+  it('starts with four agents', () => { expect(starter().agents.map((a) => a.name)).toEqual(['Alpha', 'K', 'Quick', 'Vagai']); });
 });
 describe('calendar file', () => {
   const f = calendarFile('id', 'Review; plan, சேலை '.repeat(8), '2026-12-31', 'a\nb', new Date('2026-12-28T01:02:03.456Z'));

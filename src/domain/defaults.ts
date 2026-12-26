@@ -28,7 +28,7 @@ export function starter(): Data {
     ({ id, updatedAt: 0, name, when, uses: 0, steps: steps.map(([aspect, title]) => ({ aspect, title })) });
   return {
     topics: [], items: [], people: [], notes: [], settings: [defaultSettings()],
-    agents: [agent(1, 'Alpha'), agent(2, 'K'), agent(3, 'Quick'), agent(4, 'Agent 4')],
+    agents: [agent(1, 'Alpha'), agent(2, 'K'), agent(3, 'Quick'), agent(4, 'Vagai')],
     templates: [
       t('tpl-handover', 'Hand work to a peer', 'Work fits a peer better than you', [
         ['redirect', 'Ask the peer and explain why them'], ['meet', 'Walk through the context pack'],
