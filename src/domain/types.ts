@@ -1,0 +1,48 @@
+export const ASPECTS = ['commit', 'meet', 'deploy', 'support', 'redirect', 'prompt', 'template'] as const;
+export type AspectId = (typeof ASPECTS)[number];
+export const PERSONAS = ['boss', 'pmo', 'peer', 'colleague', 'virtual', 'mentor'] as const;
+export type PersonaId = (typeof PERSONAS)[number];
+export const ORIGINS = ['own', 'assigned', 'regular'] as const;
+export type Origin = (typeof ORIGINS)[number];
+export type ThemeId = 'kanchi' | 'standard';
+
+/** Every stored record has an id and the time it was last changed. */
+export interface Rec { id: string; updatedAt: number }
+
+export interface Topic extends Rec {
+  title: string; origin: Origin; assignedBy: string; due: string; closing: string;
+  /** Time the boss was told, or null. */
+  bossKnowsAt: number | null;
+  credit: string; closedAt: number | null; createdAt: number;
+}
+export interface Item extends Rec {
+  title: string; topicId: string;
+  /** Empty means captured but not sorted yet. */
+  aspect: AspectId | '';
+  personId: string; due: string; confidence: number; direction: 'i-owe' | 'they-owe';
+  /** Index into the aspect's status steps. */
+  step: number;
+  fields: Record<string, string>;
+  agentId: string; agentResult: string;
+  promptAt: string; tone: number; prompts: number;
+  doneAt: number | null; createdAt: number;
+}
+export interface Person extends Rec { name: string; persona: PersonaId; note: string; timeZone: string }
+export interface Agent extends Rec { name: string; purpose: string; url: string; enabled: boolean }
+export interface TemplateStep { aspect: AspectId; title: string }
+export interface Template extends Rec { name: string; when: string; steps: TemplateStep[]; uses: number }
+export interface MentorNote extends Rec { text: string; checks: boolean[]; sharedAt: number | null; learned: string; createdAt: number }
+export interface Settings extends Rec {
+  theme: ThemeId; pleats: Record<AspectId, boolean>; profileName: string; profileRole: string;
+  /** Extra space in px under the bottom controls, to suit the thumb. */
+  lift: number;
+  autoBackup: boolean; lastBackupAt: number | null;
+  review: { week: string; done: number[] };
+  captureDraft: string; captureTopicId: string;
+}
+export interface Tables {
+  topics: Topic; items: Item; people: Person; agents: Agent; templates: Template; notes: MentorNote; settings: Settings;
+}
+export type TableName = keyof Tables;
+export const TABLES: TableName[] = ['topics', 'items', 'people', 'agents', 'templates', 'notes', 'settings'];
+export type Data = { [K in TableName]: Tables[K][] };

@@ -1,0 +1,20 @@
+import js from '@eslint/js';
+import ts from 'typescript-eslint';
+
+export default ts.config(
+  { ignores: ['dist', 'coverage', 'docs', 'playwright-report', 'test-results', 'sw.template.js'] },
+  js.configs.recommended,
+  ...ts.configs.recommendedTypeChecked,
+  { languageOptions: { parserOptions: { projectService: { allowDefaultProject: ['eslint.config.js'] }, tsconfigRootDir: import.meta.dirname } } },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['error',
+        { selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']", message: 'Never insert raw HTML.' },
+        { selector: "MemberExpression[property.name=/^(innerHTML|outerHTML|insertAdjacentHTML)$/]", message: 'Never insert raw HTML.' }],
+      'no-restricted-globals': ['error', { name: 'fetch', message: 'The app is local only.' }, { name: 'XMLHttpRequest', message: 'The app is local only.' }, { name: 'WebSocket', message: 'The app is local only.' }],
+      'no-eval': 'error', '@typescript-eslint/no-implied-eval': 'error',
+    },
+  },
+  { files: ['eslint.config.js'], ...ts.configs.disableTypeChecked },
+);

@@ -1,0 +1,143 @@
+import type { ComponentChildren } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import { VERSION } from '../app-info';
+import { autoBackup, backUpNow, canPickFolder, canUndoRestore, NeedsPassword, pickFolder, readBackup, restore, savedFolder, savedLock, undoRestore, type BackupWay } from '../data/backup';
+import { makeLock } from '../data/crypto';
+import { setKept } from '../data/db';
+import { eraseAll, patch, patchSettings, put, remove, useStore } from '../data/store';
+import { safeUrl } from '../domain/brief';
+import { stamp } from '../domain/dates';
+import { newAgent } from '../domain/defaults';
+import { aspects } from '../domain/metadata';
+import type { Agent, Data, ThemeId } from '../domain/types';
+import { install, isInstalled, protectStorage, storageSafe, usePwa } from '../pwa';
+import { Badge, Confirm, Empty, Field, Pick, Screen, Switch, toast } from '../ui/components';
+import { Icon, type IconName } from '../ui/icons';
+import { go } from '../ui/router';
+
+const why = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong.');
+const Page = ({ title, sub, children, foot }: { title: string; sub: string; children: ComponentChildren; foot?: ComponentChildren }) =>
+  <Screen title={title} sub={sub} backTo="settings" tab="settings" showSave foot={foot}><div class="stack narrow">{children}</div></Screen>;
+
+export function SettingsPage({ id }: { id: string }) {
+  if (id === 'profile') return <Profile />;
+  if (id === 'appearance') return <Appearance />;
+  if (id === 'pleats') return <Pleats />;
+  if (id === 'agents') return <Agents />;
+  if (id === 'backup') return <Backup />;
+  if (id === 'privacy') return <Privacy />;
+  return <Home />;
+}
+
+function Home() {
+  const { data, settings: s } = useStore(), { canInstall } = usePwa();
+  const on = aspects.filter((a) => s.pleats[a.id]).length, agents = data.agents.filter((a) => a.enabled);
+  const rows: [string, IconName, string, string][] = [
+    ['profile', 'people', 'Profile', [s.profileName, s.profileRole].filter(Boolean).join(', ') || 'Your name and role'],
+    ['appearance', 'support', 'Appearance', `${s.theme === 'kanchi' ? 'Kanchi' : 'Standard'} theme, thumb height`],
+    ['pleats', 'template', 'Pleats', `${on} of ${aspects.length} on`],
+    ['agents', 'agent', 'Agents', agents.map((a) => a.name || 'No name').join(', ') || 'None on'],
+    ['backup', 'redirect', 'Backup and restore', s.lastBackupAt ? `Last backup ${stamp(s.lastBackupAt)}` : 'No backup yet'],
+    ['privacy', 'commit', 'Storage and privacy', 'Protect or erase what is on this phone'],
+  ];
+  return (
+    <Screen title="Settings" sub={`Version ${VERSION}`} tab="settings" backTo="today">
+      {canInstall && <button class="btn" type="button" onClick={() => void install()}><Icon name="plus" />Install on this phone</button>}
+      <section class="narrow">{rows.map(([to, icon, name, note]) => <a key={to} class="row" href={`#/settings/${to}`}><Icon name={icon} /><span class="grow"><strong>{name}</strong><small>{note}</small></span></a>)}</section>
+    </Screen>
+  );
+}
+
+function Profile() {
+  const { settings: s } = useStore();
+  return <Page title="Profile" sub="Kept on this phone and in your backups">
+    <Field id="pr-name" label="Your name" value={s.profileName} onInput={(profileName) => patchSettings({ profileName })} />
+    <Field id="pr-role" label="Your role" value={s.profileRole} onInput={(profileRole) => patchSettings({ profileRole })} /></Page>;
+}
+function Appearance() {
+  const { settings: s } = useStore();
+  return <Page title="Appearance" sub="Changes apply at once">
+    <div class="field"><span class="lab">Theme</span><Pick<ThemeId> label="Theme" value={s.theme} onPick={(theme) => patchSettings({ theme })} options={[['kanchi', 'Kanchi silk'], ['standard', 'Standard']]} /></div>
+    <p class="lab">{s.theme === 'kanchi' ? 'Kasavu cream with Kanchipuram silk colours and a temple border.' : 'Black and white, with no decoration.'}</p>
+    <div class="field"><label for="lift">Raise the bottom controls: {s.lift} px</label><input id="lift" type="range" min="0" max="80" step="4" value={s.lift} onInput={(e) => patchSettings({ lift: Number(e.currentTarget.value) })} /><small>Move it until + sits under your thumb without stretching.</small></div></Page>;
+}
+function Pleats() {
+  const { data, settings: s } = useStore(), on = aspects.filter((a) => s.pleats[a.id]).length;
+  return <Page title="Pleats" sub="Choose which ones the app offers">
+    <p class="lab">Turning a pleat off removes it from the fan and the bottom row. Items already filed there stay in their topics. One pleat always stays on.</p>
+    <section>{aspects.map((a) => { const n = data.items.filter((i) => i.aspect === a.id).length; return <Switch key={a.id} id={`pleat-${a.id}`} label={<><Badge a={a.id} size={36} /><span>{a.name}<small>{a.what}{n ? `. ${n} filed.` : ''}</small></span></>} on={s.pleats[a.id]} disabled={on === 1 && s.pleats[a.id]} onChange={(v) => patchSettings({ pleats: { ...s.pleats, [a.id]: v } })} />; })}</section></Page>;
+}
+
+/** Keeps what is typed even while the link is not valid yet; only a safe link is stored on the agent. */
+function AgentCard({ a }: { a: Agent }) {
+  const [url, setUrl] = useState(a.url), set = (p: Partial<Agent>) => patch('agents', a.id, p), ok = safeUrl(url);
+  return (
+    <article class="card stack">
+      <Switch id={`on-${a.id}`} label={a.name || 'No name'} note={a.url ? 'Ready to open' : 'Add its project link'} on={a.enabled} onChange={(enabled) => set({ enabled })} />
+      <Field id={`n-${a.id}`} label="Name" value={a.name} onInput={(name) => set({ name })} />
+      <Field id={`p-${a.id}`} label="Purpose" hint="Added to every brief, for example: reviews API contracts." area value={a.purpose} onInput={(purpose) => set({ purpose })} />
+      <Field id={`u-${a.id}`} label="Claude Project link" type="url" inputMode="url" placeholder="https://claude.ai/project/…" value={url} onInput={(v) => { setUrl(v); set({ url: safeUrl(v) }); }} hint={url && !ok ? 'Not saved yet: it must be a full link that starts with https://' : 'Open the project in a browser and copy its address.'} />
+      <div class="bar">{a.url && <a class="link" href={a.url} target="_blank" rel="noopener noreferrer">Test link</a>}
+        <button class="link bad" type="button" onClick={() => { remove('agents', a.id); toast('Agent removed', 'Undo', () => put('agents', a)); }}><Icon name="bin" />Remove</button></div>
+    </article>
+  );
+}
+function Agents() {
+  const { data } = useStore();
+  return <Page title="Agents" sub="Your Claude Projects" foot={<div class="bar"><button class="btn" type="button" onClick={() => put('agents', newAgent({ name: `Agent ${data.agents.length + 1}` }))}>Add an agent</button></div>}>
+    <p class="note">The app cannot run an agent by itself, because it has no server and no sign-in. In a Deploy item it copies a complete brief and opens the project. You paste it and press send.</p>
+    {data.agents.map((a) => <AgentCard key={a.id} a={a} />)}
+    {!data.agents.length && <Empty>No agents yet.</Empty>}</Page>;
+}
+
+function Backup() {
+  const { settings: s } = useStore();
+  const [folder, setFolder] = useState(''), [locked, setLocked] = useState(false), [pw, setPw] = useState(''), [again, setAgain] = useState(''), [busy, setBusy] = useState(false);
+  const [file, setFile] = useState<{ text: string; ask: boolean } | null>(null), [filePw, setFilePw] = useState(''), [ready, setReady] = useState<{ data: Data; savedAt: string } | null>(null), [undo, setUndo] = useState(false), [err, setErr] = useState('');
+  useEffect(() => { void savedFolder().then((f) => setFolder(f?.name ?? '')); void savedLock().then((l) => setLocked(!!l)); void canUndoRestore().then(setUndo); }, []);
+  const run = async (f: () => Promise<void>) => { setBusy(true); setErr(''); try { await f(); } catch (e) { if (!(e instanceof DOMException && e.name === 'AbortError')) setErr(why(e)); } finally { setBusy(false); } };
+  const save = (way: BackupWay) => run(async () => { const how = await backUpNow(way); if (how) toast(how === 'folder' ? `Saved in ${folder}` : how === 'share' ? 'Backup shared' : 'Saved in Downloads'); });
+  const choose = () => run(async () => { setFolder(await pickFolder()); patchSettings({ autoBackup: true, lastBackupAt: null }); if (await autoBackup()) toast('Folder set, first backup saved'); });
+  const open = (text: string, password = '') => run(async () => {
+    try { setReady(await readBackup(text, password)); setFile(null); setFilePw(''); } catch (e) { if (e instanceof NeedsPassword) setFile({ text, ask: true }); else throw e; }
+  });
+  const setPassword = () => run(async () => { await setKept('lock', await makeLock(pw)); setLocked(true); setPw(''); setAgain(''); toast('Password set for new backups'); });
+  const count = (d: Data) => `${d.topics.length} topics, ${d.items.length} items, ${d.people.length} people and ${d.agents.length} agents`;
+  return <Page title="Backup and restore" sub={s.lastBackupAt ? `Last backup ${stamp(s.lastBackupAt)}` : 'No backup yet'}>
+    {err && <p class="note bad" role="alert">{err}</p>}
+    <section class="stack"><h2>Save a backup</h2><p class="lab">One file with everything: topics, people, templates, agents, profile, theme and settings.</p>
+      {canPickFolder() ? <>
+        <button class="btn" type="button" disabled={busy} onClick={() => void (folder ? save('folder') : choose())}>{folder ? `Back up to ${folder}` : 'Choose a backup folder'}</button>
+        {folder && <><button class="link" type="button" disabled={busy} onClick={() => void choose()}>Change folder</button>
+          <Switch id="auto" label="Back up once a day" note="Runs when you open the app, if Android still allows the folder." on={s.autoBackup} onChange={(autoBackup) => patchSettings({ autoBackup })} /></>}
+      </> : <p class="note">This browser cannot remember a folder. Use Share and pick Files or Drive to choose the place each time.</p>}
+      <div class="bar"><button class="btn ghost" type="button" disabled={busy} onClick={() => void save('share')}>Share file</button><button class="btn ghost" type="button" disabled={busy} onClick={() => void save('download')}>To Downloads</button></div>
+    </section>
+    <section class="stack"><h2>Backup password</h2>
+      {locked ? <><p class="note good">New backups are locked with your password. If you forget it, those files cannot be opened.</p><button class="link" type="button" onClick={() => void run(async () => { await setKept('lock', undefined); setLocked(false); })}>Remove password</button></> : <>
+        <p class="lab">Without a password, anyone who has the file can read it.</p>
+        <Field id="pw" label="Password, at least 10 characters" type="password" autoComplete="new-password" value={pw} onInput={setPw} /><Field id="pw2" label="Same password again" type="password" autoComplete="new-password" value={again} onInput={setAgain} />
+        <button class="btn ghost" type="button" disabled={busy || pw.length < 10 || pw !== again} onClick={() => void setPassword()}>Set password</button></>}
+    </section>
+    <section class="stack"><h2>Restore</h2>
+      <div class="field"><label for="restore">Choose a backup file</label><input id="restore" type="file" accept=".json,.txt,application/json,text/plain" onChange={(e) => { const el = e.currentTarget, f = el.files?.[0]; setFile(null); if (f) void run(async () => { if (f.size > 50_000_000) throw new Error('This backup file is too large.'); await open(await f.text()); }); el.value = ''; }} /></div>
+      {file?.ask && <><Field id="fpw" label="Password of this backup" type="password" autoComplete="off" value={filePw} onInput={setFilePw} /><button class="btn" type="button" disabled={busy || !filePw} onClick={() => void open(file.text, filePw)}>Unlock</button></>}
+      {undo && <button class="link" type="button" onClick={() => void run(async () => { await undoRestore(); setUndo(false); toast('Your earlier data is back'); })}>Undo the last restore</button>}
+    </section>
+    {ready && <Confirm title="Replace what is on this phone?" text={`The file has ${count(ready.data)}${ready.savedAt && !Number.isNaN(Date.parse(ready.savedAt)) ? `, saved ${stamp(Date.parse(ready.savedAt))}` : ''}. You can undo this afterwards.`} yes="Restore" onNo={() => setReady(null)}
+      onYes={() => { const d = ready.data; setReady(null); void run(async () => { await restore(d); setUndo(true); toast('Backup restored'); }); }} />}
+  </Page>;
+}
+
+function Privacy() {
+  const [safe, setSafe] = useState<boolean | null>(null), [ask, setAsk] = useState(false);
+  useEffect(() => { void storageSafe().then(setSafe); }, []);
+  return <Page title="Storage and privacy" sub={isInstalled() ? 'Installed on this phone' : 'Running in the browser'}>
+    <p class={`note ${safe ? 'good' : ''}`}>{safe ? 'Protected: Android will not clear your planner to free space.' : 'Not protected yet: Android may clear it if the phone runs out of space.'}</p>
+    {safe === false && <button class="btn" type="button" onClick={() => void protectStorage().then((ok) => { setSafe(ok); if (!ok) toast('Not allowed yet. Install the app, then try again.'); })}>Protect my data</button>}
+    <p>The app sends nothing. It has no account, no tracking and no server, and the browser blocks it from contacting other sites. Text leaves the phone only when you copy, share, back up or open an agent.</p>
+    <p>Clearing Chrome’s site data or uninstalling may delete everything here. Your backup file is the only other copy.</p>
+    <button class="link bad" type="button" onClick={() => setAsk(true)}><Icon name="bin" />Erase everything</button>
+    {ask && <Confirm title="Erase everything?" text="All topics, people, agents, settings and the restore copy go from this phone. Backup files you saved stay where they are." yes="Erase" onNo={() => setAsk(false)} onYes={() => { setAsk(false); void eraseAll().then(() => { toast('Everything was erased'); go('today', true); }); }} />}
+  </Page>;
+}

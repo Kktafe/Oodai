@@ -1,0 +1,101 @@
+import { useState } from 'preact/hooks';
+import { patch, put, remove, useStore } from '../data/store';
+import { label, stamp } from '../domain/dates';
+import { newItem, newTemplate, newTopic } from '../domain/defaults';
+import { aspects } from '../domain/metadata';
+import { isOpen, needsBoss, nextDay } from '../domain/rules';
+import type { AspectId, Data, Origin, Topic } from '../domain/types';
+import { AspectBar, Confirm, Empty, Field, ItemRow, missing, Pick, Screen, toast } from '../ui/components';
+import { Icon } from '../ui/icons';
+import { go } from '../ui/router';
+
+const ORIGIN: Record<Origin, string> = { own: 'My own idea', assigned: 'Assigned to me', regular: 'Regular duty' };
+
+function Card({ t, data }: { t: Topic; data: Data }) {
+  const items = data.items.filter((i) => i.topicId === t.id), open = items.filter(isOpen);
+  const next = open.filter((i) => nextDay(i)).sort((a, b) => nextDay(a).localeCompare(nextDay(b)))[0] ?? open[0];
+  const count = aspects.map((a) => ({ a, n: items.filter((i) => i.aspect === a.id).length })).filter((x) => x.n);
+  return (
+    <a class="card" href={`#/topic/${t.id}`}>
+      <span class="weave">{count.map(({ a, n }) => <span key={a.id} data-tone={a.id} style={{ flex: n }} />)}</span>
+      <strong>{t.title || 'Untitled topic'}</strong>
+      <small>{[ORIGIN[t.origin], t.closedAt ? `closed ${stamp(t.closedAt)}` : t.due ? `due ${label(t.due)}` : 'no date yet'].join(' · ')}</small>
+      <small>{count.map(({ a, n }) => `${n} ${a.name.toLowerCase()}`).join(', ') || 'Nothing in it yet'}</small>
+      {!t.closedAt && (needsBoss(t) ? <span class="due hot">Tell your boss before you share this wider</span> : next && <span>Next: {next.title || 'Untitled'}</span>)}
+    </a>
+  );
+}
+
+export function Topics() {
+  const { data } = useStore(), [show, set] = useState<Origin | 'all' | 'closed'>('all'), [find, setFind] = useState('');
+  const q = find.trim().toLowerCase();
+  const has = (t: Topic) => !q || t.title.toLowerCase().includes(q) || data.items.some((i) => i.topicId === t.id && i.title.toLowerCase().includes(q));
+  const list = data.topics.filter((t) => (show === 'closed' ? t.closedAt !== null : t.closedAt === null && (show === 'all' || t.origin === show)) && has(t))
+    .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999') || b.createdAt - a.createdAt);
+  return (
+    <Screen title="Topics" sub="Each stripe is woven from its pleats" tab="topics" gear foot={<>
+      <Pick cols={5} label="Show" value={show} onPick={set} options={[['all', 'All'], ['own', 'Own'], ['assigned', 'Assigned'], ['regular', 'Regular'], ['closed', 'Closed']]} />
+      <div class="bar"><a class="btn ghost" href="#/templates">From template</a><button class="btn" type="button" onClick={() => go(`edit/${put('topics', newTopic()).id}`)}>New topic</button></div></>}>
+      {data.topics.length > 3 && <Field id="find" label="Find" type="search" value={find} onInput={setFind} />}
+      <div class="stack cards">{list.map((t) => <Card key={t.id} t={t} data={data} />)}</div>
+      {!list.length && <Empty>{q ? 'Nothing matches.' : show === 'closed' ? 'No closed topics yet.' : 'No topics here. Start one below.'}</Empty>}
+    </Screen>
+  );
+}
+
+export function TopicPage({ id }: { id: string }) {
+  const { data, settings } = useStore(), [pick, set] = useState<AspectId | ''>(''), [ask, setAsk] = useState(false);
+  const t = data.topics.find((x) => x.id === id);
+  if (!t) return missing('topics');
+  const items = data.items.filter((i) => i.topicId === id).sort((a, b) => Number(!isOpen(a)) - Number(!isOpen(b)) || (nextDay(a) || '9999').localeCompare(nextDay(b) || '9999'));
+  const shown = pick ? items.filter((i) => i.aspect === pick) : items, open = items.filter(isOpen).length;
+  const groups = [...aspects.map((a) => ({ id: a.id, name: a.name })), { id: '' as const, name: 'Not sorted yet' }];
+  const add = () => go(`item/${put('items', newItem({ topicId: id, aspect: pick || 'commit' })).id}`);
+  const told = () => { const old = t.bossKnowsAt; patch('topics', id, { bossKnowsAt: old ? null : Date.now() }); if (old) toast('Marked as not told', 'Undo', () => patch('topics', id, { bossKnowsAt: old })); };
+  const close = () => { setAsk(false); patch('topics', id, { closedAt: Date.now() }); toast('Topic closed', 'Undo', () => patch('topics', id, { closedAt: null })); };
+  const keep = () => {
+    const tpl = put('templates', newTemplate({ name: t.title, when: t.closing, steps: items.filter((i) => i.aspect).sort((a, b) => a.createdAt - b.createdAt).map((i) => ({ aspect: i.aspect as AspectId, title: i.title })) }));
+    go(`plan/${tpl.id}`);
+  };
+  return (
+    <Screen title={t.title || 'Untitled topic'} sub={[ORIGIN[t.origin], t.due && `due ${label(t.due)}`].filter(Boolean).join(', ')} backTo="topics" foot={<>
+      <AspectBar value={pick} settings={settings} onPick={(a) => set(a === pick ? '' : a)} />
+      <div class="bar"><button class="btn" type="button" onClick={add}><Icon name="plus" />{pick ? `Add ${aspects.find((a) => a.id === pick)!.name.toLowerCase()}` : 'Add to topic'}</button></div></>}>
+      <a class="card trim" href={`#/edit/${id}`}><small>Closed means</small><span>{t.closing || 'Not written yet. Tap to say what closed looks like.'}</span></a>
+      <div class="two">
+        <button class={`note ${t.bossKnowsAt ? 'good' : needsBoss(t) ? 'bad' : ''}`} style={{ border: '0', textAlign: 'left' }} type="button" aria-pressed={t.bossKnowsAt !== null} onClick={told}><strong>{t.bossKnowsAt ? 'Boss knows' : 'Boss not told yet'}</strong><br />{t.bossKnowsAt ? stamp(t.bossKnowsAt) : 'Tap once told'}</button>
+        <a class="note" style={{ textDecoration: 'none' }} href={`#/edit/${id}`}><strong>Credit to</strong><br />{t.credit || 'Who helped?'}</a>
+      </div>
+      <section><h2>{pick ? `${aspects.find((a) => a.id === pick)!.name} only` : 'Everything on this topic'}</h2>
+        {shown.length ? <div class="board">{groups.map((g) => ({ g, rows: shown.filter((i) => i.aspect === g.id) })).filter((x) => x.rows.length).map(({ g, rows }) => (
+          <div class="col" key={g.id} data-tone={g.id || 'main'}><h3>{g.id && <Icon name={g.id} size={20} />}{g.name}</h3>{rows.map((i) => <ItemRow key={i.id} item={i} people={data.people} />)}</div>))}</div>
+          : <Empty>Nothing here yet.</Empty>}
+      </section>
+      {t.closedAt ? <section class="stack"><p class="note good">Closed {stamp(t.closedAt)}. Keep the steps that worked?</p><button class="btn" type="button" onClick={keep}>Save as template</button><button class="btn ghost" type="button" onClick={() => patch('topics', id, { closedAt: null })}>Open again</button></section>
+        : <button class="link" type="button" onClick={() => (open ? setAsk(true) : close())}>Close this topic</button>}
+      {ask && <Confirm title="Close this topic?" text={`${open} ${open === 1 ? 'item is' : 'items are'} still open. They stay in the topic but leave your Today list.`} yes="Close topic" onYes={close} onNo={() => setAsk(false)} />}
+    </Screen>
+  );
+}
+
+export function TopicEdit({ id }: { id: string }) {
+  const { data } = useStore(), [ask, setAsk] = useState(false), t = data.topics.find((x) => x.id === id);
+  if (!t) return missing('topics');
+  const set = (p: Partial<Topic>) => patch('topics', id, p), n = data.items.filter((i) => i.topicId === id).length;
+  const del = () => { for (const i of data.items) if (i.topicId === id) remove('items', i.id); remove('topics', id); go('topics', true); };
+  return (
+    <Screen title="Topic details" sub="Only the title matters now" backTo={`topic/${id}`} showSave foot={<div class="bar"><button class="btn" type="button" onClick={() => go(`topic/${id}`, true)}>Open topic</button></div>}>
+      <div class="stack narrow">
+        <Field id="t-title" label="Title" area value={t.title} onInput={(title) => set({ title })} />
+        <div class="field"><span class="lab">Where it came from</span><Pick label="Origin" value={t.origin} onPick={(origin) => set({ origin })} options={[['own', 'My idea'], ['assigned', 'Assigned'], ['regular', 'Regular duty']]} /></div>
+        {t.origin === 'assigned' && <Field id="t-by" label="Assigned by" value={t.assignedBy} onInput={(assignedBy) => set({ assignedBy })} />}
+        {t.origin === 'own' && <p class="note">Your own idea: tell your boss early. The app reminds you until you mark it.</p>}
+        <Field id="t-due" label="Due date" type="date" value={t.due} onInput={(due) => set({ due })} />
+        <Field id="t-closing" label="Closed means" hint="Say what everyone will see when it is finished." area value={t.closing} onInput={(closing) => set({ closing })} />
+        <Field id="t-credit" label="Credit to" hint="Names to mention when it lands." value={t.credit} onInput={(credit) => set({ credit })} />
+        <button class="link bad" type="button" onClick={() => setAsk(true)}><Icon name="bin" />Delete topic</button>
+      </div>
+      {ask && <Confirm title="Delete this topic?" text={n ? `Its ${n} ${n === 1 ? 'item goes' : 'items go'} too. This cannot be undone.` : 'This cannot be undone.'} yes="Delete" onYes={del} onNo={() => setAsk(false)} />}
+    </Screen>
+  );
+}

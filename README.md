@@ -1,0 +1,52 @@
+# Topic Planner
+
+A private planner for topics, promises and people. It is an installable web app (PWA) for one-handed use. It works offline, and everything you type stays on your phone.
+
+- **Seven pleats:** Commit, Meet, Deploy, Support, Redirect, Prompt and Template. Each has its own fields, status steps and coaching. Switch any of them off in Settings.
+- **Six personas:** boss, PMO, peer, colleague, virtual team and mentor, with wording to suit each.
+- **Saves as you type:** no save button, and a half-typed line survives a closed app.
+- **Two themes:** Kanchi (kasavu cream and Kanchipuram silk colours) and Standard (black and white).
+- **Agents:** copies a brief for a Claude Project and opens it. You paste and send.
+- **Backup:** one file, with an optional password, to a folder you choose.
+
+## Install on Android
+
+1. Open the app's address in Chrome: `https://<owner>.github.io/<repository>/`
+2. Tap **Install on this phone** in Settings, or Chrome menu → **Add to Home screen** → **Install**.
+3. In **Settings → Storage and privacy**, tap **Protect my data**. In **Settings → Backup and restore**, choose a folder.
+
+## First-time repository setup
+
+1. **Settings → Pages → Source:** choose **GitHub Actions**.
+2. **Actions → Release → Run workflow** if the first release started before step 1.
+3. **Settings → Advanced Security:** turn on secret scanning with push protection, and private vulnerability reporting.
+4. **Settings → Rules:** protect `main`; require a pull request and the CI and Security checks.
+
+## Develop
+
+Needs Node 22 or later.
+
+```sh
+npm ci
+npm run dev      # local server
+npm run check    # lint, types, unit tests, build
+npx playwright install chromium
+npm run e2e      # browser tests on the built app
+npm run audit    # known vulnerabilities
+```
+
+## Folders
+
+| Folder | Holds |
+| --- | --- |
+| `src/domain` | Types, metadata, wording and rules. No screen or storage code. |
+| `src/data` | Database, auto-save, backup, encryption, checking of imported files |
+| `src/ui` | Shared parts: icons, fan, buttons, addresses |
+| `src/features` | One file per screen |
+| `src/styles` | Themes and layout |
+| `public` | Manifest and icons |
+| `tests/unit`, `tests/e2e` | Fast logic tests, and tests in a real browser |
+| `.github` | Test, security and release workflows, and templates |
+| `docs` | [Architecture](docs/ARCHITECTURE.md), [testing](docs/TESTING.md), [releasing](docs/RELEASING.md), [privacy](docs/PRIVACY.md) |
+
+Released under the [MIT License](LICENSE). Changes are in the [changelog](CHANGELOG.md).

@@ -1,0 +1,11 @@
+name: Idea
+description: Suggest a feature
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes: { value: 'This page is public. Leave out real names and work details.' }
+  - type: textarea
+    attributes: { label: 'What are you trying to do?' }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: 'What would help?' }
