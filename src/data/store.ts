@@ -10,7 +10,7 @@ import { readData, readRecord } from './validate';
  * 2. Shortly after, or when the app is hidden, it goes to IndexedDB and leaves the journal.
  * On start, anything still in the journal is replayed.
  */
-const JOURNAL = 'topic-planner.journal', DELAY = 300;
+const JOURNAL = 'oodai.journal', DELAY = 300;
 export type SaveState = 'saved' | 'saving' | 'failed';
 
 let data: Data = starter();
@@ -82,7 +82,7 @@ export async function load(): Promise<void> {
   } catch { /* an unreadable journal is dropped */ }
   await flush();
   if ('BroadcastChannel' in globalThis && !channel) {
-    channel = new BroadcastChannel('topic-planner');
+    channel = new BroadcastChannel('oodai');
     channel.onmessage = (e: MessageEvent<Change[] | 'reload'>) => {
       if (e.data === 'reload') { pending.clear(); journal(); location.reload(); return; }
       for (const c of e.data) if (!pending.has(keyOf(c))) apply(c);

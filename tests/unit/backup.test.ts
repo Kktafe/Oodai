@@ -25,8 +25,8 @@ describe('backup', () => {
     expect(a.locked.iv).not.toBe(b.locked.iv);
   });
   it('refuses a file built to freeze the phone', async () => { await expect(unlockText({ salt: '', iv: '', data: '', rounds: 1e12 }, 'x')).rejects.toThrow('damaged'); });
-  it.each([['not json', 'hello'], ['another app', '{"app":"x"}'], ['no data', '{"app":"topic-planner","version":1}'], ['newer version', '{"app":"topic-planner","version":2,"data":{}}'], ['wrong shape', '{"app":"topic-planner","version":1,"data":{"topics":{}}}']])('refuses %s', async (_, text) => { await expect(readBackup(text)).rejects.toThrow(); });
-  it('names the file by day', () => { expect(fileName(new Date(2026, 11, 5))).toBe('topic-planner-backup-2026-12-05.json'); });
+  it.each([['not json', 'hello'], ['another app', '{"app":"x"}'], ['no data', '{"app":"oodai","version":1}'], ['newer version', '{"app":"oodai","version":2,"data":{}}'], ['wrong shape', '{"app":"oodai","version":1,"data":{"topics":{}}}']])('refuses %s', async (_, text) => { await expect(readBackup(text)).rejects.toThrow(); });
+  it('names the file by day', () => { expect(fileName(new Date(2026, 11, 5))).toBe('oodai-backup-2026-12-05.json'); });
 });
 describe('untrusted data', () => {
   it('drops unknown keys, bad types and unsafe links', () => {

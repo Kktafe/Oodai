@@ -11,7 +11,7 @@ import { useEffect, useRef } from 'preact/hooks';
 export function Capture() {
   const { data, settings } = useStore(), text = settings.captureDraft, ref = useRef<HTMLTextAreaElement>(null);
   const topics = data.topics.filter((t) => t.closedAt === null), topicId = topics.some((t) => t.id === settings.captureTopicId) ? settings.captureTopicId : '';
-  useEffect(() => { document.title = 'Capture · Topic Planner'; const e = ref.current; e?.focus(); e?.setSelectionRange(e.value.length, e.value.length); }, []);
+  useEffect(() => { document.title = 'Capture · Oodai'; const e = ref.current; e?.focus(); e?.setSelectionRange(e.value.length, e.value.length); }, []);
   const file = (aspect: AspectId | '') => {
     const title = text.trim();
     if (!title) { toast('Type a few words first.'); ref.current?.focus(); return; }

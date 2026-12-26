@@ -7,4 +7,4 @@ playwright-report/
 .env*
 .DS_Store
 # Never commit personal planner backups
-topic-planner-backup-*.json
+oodai-backup-*.json

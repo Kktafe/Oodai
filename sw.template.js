@@ -1,9 +1,9 @@
 /* Offline support. The build fills in the version and the file list. */
-const CACHE = 'topic-planner-__HASH__';
+const CACHE = 'oodai-__HASH__';
 const FILES = __FILES__;
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))));
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k.startsWith('topic-planner-') && k !== CACHE) await caches.delete(k);
+  for (const k of await caches.keys()) if (k.startsWith('oodai-') && k !== CACHE) await caches.delete(k);
   await self.clients.claim();
 })()));
 self.addEventListener('message', (e) => { if (e.data === 'activate') self.skipWaiting(); });

@@ -12,7 +12,7 @@ const fold = (s: string) => {
 export function calendarFile(id: string, title: string, day: string, note: string, now = new Date()): string {
   const d = (s: string) => s.replaceAll('-', '');
   return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Topic Planner//EN', 'BEGIN:VEVENT', `UID:${id}@topic-planner.local`,
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Oodai//EN', 'BEGIN:VEVENT', `UID:${id}@oodai.local`,
     `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${d(day)}`, `DTEND;VALUE=DATE:${d(addDays(day, 1))}`,
     `SUMMARY:${esc(title)}`, `DESCRIPTION:${esc(note)}`,
     'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(title)}`, 'TRIGGER;RELATED=START:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR',

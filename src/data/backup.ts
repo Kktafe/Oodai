@@ -5,10 +5,10 @@ import { getKept, setKept } from './db';
 import { flush, getData, getSettings, patchSettings, swapAll } from './store';
 import { readData } from './validate';
 
-const APP = 'topic-planner', MAX_BYTES = 50_000_000;
+const APP = 'oodai', MAX_BYTES = 50_000_000;
 interface BackupFile { app: typeof APP; version: 1; savedAt: string; locked?: Locked; data?: Data }
 
-export const fileName = (d = new Date()): string => `topic-planner-backup-${dayOf(d)}.json`;
+export const fileName = (d = new Date()): string => `oodai-backup-${dayOf(d)}.json`;
 
 export async function makeBackup(data: Data, lock?: Lock): Promise<string> {
   const head = { app: APP, version: 1, savedAt: new Date().toISOString() } as const;

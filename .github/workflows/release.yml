@@ -71,11 +71,11 @@ jobs:
       - name: Pack
         env: { TAG: '${{ needs.version.outputs.tag }}' }
         run: |
-          (cd dist && zip -qr "../topic-planner-$TAG.zip" .)
-          sha256sum "topic-planner-$TAG.zip" > SHA256SUMS.txt
+          (cd dist && zip -qr "../oodai-$TAG.zip" .)
+          sha256sum "oodai-$TAG.zip" > SHA256SUMS.txt
           awk -v h="## ${TAG#v}" 'index($0,h)==1{on=1;next} /^## /{on=0} on' CHANGELOG.md > notes.md
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with: { subject-path: 'topic-planner-*.zip' }
+        with: { subject-path: 'oodai-*.zip' }
       - name: Create the release and its tag
         env: { TAG: '${{ needs.version.outputs.tag }}', GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "$TAG" topic-planner-*.zip SHA256SUMS.txt --title "$TAG" --notes-file notes.md --target "$GITHUB_SHA"
+        run: gh release create "$TAG" oodai-*.zip SHA256SUMS.txt --title "$TAG" --notes-file notes.md --target "$GITHUB_SHA"

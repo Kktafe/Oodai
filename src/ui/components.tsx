@@ -42,7 +42,7 @@ export function Screen({ title, sub, tone = 'main', backTo, tab, foot, children,
   title: string; sub?: ComponentChildren; tone?: Tone; backTo?: string; tab?: string; foot?: ComponentChildren; children: ComponentChildren; gear?: boolean; showSave?: boolean;
 }) {
   const h = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { document.title = `${title} · Topic Planner`; }, [title]);
+  useEffect(() => { document.title = `${title} · Oodai`; }, [title]);
   return (
     <div class="screen" data-tone={tone}>
       <header class="head">

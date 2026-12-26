@@ -14,7 +14,7 @@ export async function seed(page: Page, theme: 'kanchi' | 'standard' = 'kanchi'):
       people: [['p1', 'Raghavan', 'boss'], ['p2', 'Meera', 'pmo'], ['p3', 'Anil', 'peer'], ['p4', 'Divya', 'colleague'], ['p5', 'Lucia', 'virtual']].map(([id, name, persona]) => ({ ...r(id!), name, persona, note: '', timeZone: id === 'p5' ? 'Europe/Lisbon' : '' })),
       items: [item('i1', 'commit', 'Send gateway options paper', 'p1', day(0)), item('i2', 'meet', 'Integration review', 'p2', day(1)), item('i3', 'deploy', 'Load test script', 'p4', day(2)), item('i4', 'prompt', 'Interface list', 'p3', day(0)), item('i5', 'redirect', 'Partner sign-on queries', 'p3', day(3)), item('i6', 'support', 'Dependency list', 'p2', day(4)), item('i7', 'template', 'Partner checklist', 'p4', ''), item('i8', 'commit', 'Cost view', 'p2', day(0), { doneAt: now }), item('i9', '', 'Ask about token refresh', '', '', { topicId: '' })],
     };
-    const db = await new Promise<IDBDatabase>((ok, no) => { const q = indexedDB.open('topic-planner', 1); q.onsuccess = () => ok(q.result); q.onerror = () => no(new Error('open')); });
+    const db = await new Promise<IDBDatabase>((ok, no) => { const q = indexedDB.open('oodai', 1); q.onsuccess = () => ok(q.result); q.onerror = () => no(new Error('open')); });
     await new Promise<void>((ok, no) => {
       const tx = db.transaction([...Object.keys(rows), 'settings'], 'readwrite');
       for (const [t, list] of Object.entries(rows)) for (const x of list) tx.objectStore(t).put(x);

@@ -114,7 +114,7 @@ test('backs up to a chosen folder and remembers it', async ({ page }) => {
   await expect(page.getByText('first backup saved')).toBeVisible(); await page.reload();
   await expect(page.getByRole('button', { name: 'Back up to My backups' })).toBeVisible();
   const files = await page.evaluate(async () => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('My backups'), out: string[] = []; for await (const [n, h] of (d as unknown as { entries: () => AsyncIterable<[string, FileSystemFileHandle]> }).entries()) out.push(n, await (await h.getFile()).text()); return out; });
-  expect(files[0]).toMatch(/^topic-planner-backup-\d{4}-\d\d-\d\d\.json$/); expect(files[1]).toContain('"app":"topic-planner"');
+  expect(files[0]).toMatch(/^oodai-backup-\d{4}-\d\d-\d\d\.json$/); expect(files[1]).toContain('"app":"oodai"');
 });
 test('a template starts a topic with its steps', async ({ page }) => {
   await page.goto('./#/plan/tpl-decision'); await page.getByRole('button', { name: 'Start a topic' }).click();

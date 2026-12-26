@@ -1,4 +1,4 @@
-# Topic Planner
+# Oodai
 
 A private planner for topics, promises and people. It is an installable web app (PWA) for one-handed use. It works offline, and everything you type stays on your phone.
 
@@ -11,7 +11,7 @@ A private planner for topics, promises and people. It is an installable web app 
 
 ## Install on Android
 
-1. Open the app's address in Chrome: `https://<owner>.github.io/<repository>/`
+1. Open the app's address in Chrome: `https://kktafe.github.io/Oodai/`
 2. Tap **Install on this phone** in Settings, or Chrome menu → **Add to Home screen** → **Install**.
 3. In **Settings → Storage and privacy**, tap **Protect my data**. In **Settings → Backup and restore**, choose a folder.
 

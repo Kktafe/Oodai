@@ -9,4 +9,4 @@ The Release workflow sees the new version, tests it again, updates the live app,
 
 **Go back to an older version:** revert the change, set a higher version number, and merge. User data stays on the phone, so never release code that cannot read data saved by the version before.
 
-**Check a download:** `gh attestation verify topic-planner-v1.0.0.zip --repo <owner>/<repository>`
+**Check a download:** `gh attestation verify oodai-v1.0.0.zip --repo Kktafe/Oodai`

@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Topic Planner",
-  "short_name": "Topics",
+  "name": "Oodai",
+  "short_name": "Oodai",
   "description": "A private planner for topics, promises and people.",
   "start_url": "./",
   "scope": "./",

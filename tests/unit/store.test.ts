@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const JOURNAL = 'topic-planner.journal';
+const JOURNAL = 'oodai.journal';
 /** A fresh copy of the modules acts like closing and opening the app. */
 async function open() {
   vi.resetModules();
