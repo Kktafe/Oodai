@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');const http=require('http');
+(async()=>{const s=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end('<p>x')}).listen(4555);
+const f=async()=>{const d=await(await navigator.storage.getDirectory()).getDirectoryHandle('b',{create:true});const db=await new Promise((o,n)=>{const r=indexedDB.open('k',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>o(r.result);r.onerror=n});await new Promise((o,n)=>{const t=db.transaction('k','readwrite');t.objectStore('k').put(d,'h');t.oncomplete=o;t.onabort=()=>n(t.error)});const h=await new Promise(o=>{const r=db.transaction('k').objectStore('k').get('h');r.onsuccess=()=>o(r.result)});return h.name};
+for(const [n,o] of [['default',{}],['full chromium',{channel:'chromium'}]]) for(const kind of ['private','normal profile']){let b;try{let p;if(kind==='private'){b=await chromium.launch(o);p=await(await b.newContext()).newPage()}else{b=await chromium.launchPersistentContext('',o);p=await b.newPage()}
+await p.goto('http://localhost:4555');console.log(n,'|',kind,'|',await Promise.race([p.evaluate(f),new Promise((_,x)=>setTimeout(()=>x(new Error('timeout')),6000))]))}catch(e){console.log(n,'|',kind,'| FAIL',e.message.split('\n')[0].slice(0,140))}try{await b?.close()}catch{}}
+s.close();process.exit()})()
