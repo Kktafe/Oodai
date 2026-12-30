@@ -67,7 +67,7 @@ test('theme changes at once and is remembered', async ({ page }) => {
 });
 test('the mentor note waits until the boss knows', async ({ page }) => {
   await page.goto('./#/mentor');
-  await page.getByLabel(/One lesson/).fill('A lesson about rollbacks');
+  await page.getByLabel(/One lesson/).pressSequentially('A lesson about rollbacks');
   const share = page.getByRole('button', { name: 'Copy for mentor' });
   for (const n of [1, 2, 3]) await page.locator('.check').nth(n).click();
   await expect(share).toBeDisabled(); await expect(page.getByText('tell your boss first')).toBeVisible();

@@ -1,8 +1,8 @@
 export const ASPECTS = ['commit', 'meet', 'deploy', 'support', 'redirect', 'prompt', 'template'] as const;
 export type AspectId = (typeof ASPECTS)[number];
-export const PERSONAS = ['boss', 'pmo', 'peer', 'colleague', 'virtual', 'mentor'] as const;
+export const PERSONAS = ['boss', 'pmo', 'peer', 'colleague', 'virtual', 'partner', 'mentor'] as const;
 export type PersonaId = (typeof PERSONAS)[number];
-export const ORIGINS = ['own', 'assigned', 'regular'] as const;
+export const ORIGINS = ['own', 'assigned', 'regular', 'personal'] as const;
 export type Origin = (typeof ORIGINS)[number];
 export type ThemeId = 'kanchi' | 'standard';
 
@@ -10,10 +10,13 @@ export type ThemeId = 'kanchi' | 'standard';
 export interface Rec { id: string; updatedAt: number }
 
 export interface Topic extends Rec {
-  title: string; origin: Origin; assignedBy: string; due: string; closing: string;
+  title: string; origin: Origin; due: string; closing: string;
+  /** The person who gave the work. `assignedBy` holds a name typed before 1.1 that matches nobody in People. */
+  assignedById: string; assignedBy: string;
   /** Time the boss was told, or null. */
   bossKnowsAt: number | null;
-  credit: string; closedAt: number | null; createdAt: number;
+  /** People to credit. `credit` holds names typed before 1.1. */
+  creditIds: string[]; credit: string; closedAt: number | null; createdAt: number;
 }
 export interface Item extends Rec {
   title: string; topicId: string;
@@ -25,6 +28,8 @@ export interface Item extends Rec {
   fields: Record<string, string>;
   agentId: string; agentResult: string;
   promptAt: string; tone: number; prompts: number;
+  /** Budget, contract and boss agreed, for work given to a partner. */
+  partnerChecks: boolean[];
   doneAt: number | null; createdAt: number;
 }
 export interface Person extends Rec { name: string; persona: PersonaId; note: string; timeZone: string }

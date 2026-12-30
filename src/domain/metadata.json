@@ -1,515 +1,531 @@
 {
-  "personas": {
-    "boss": {
-      "name": "Boss",
-      "cares": "No surprises, their own standing, options they can choose from",
-      "stance": "Partner who protects their judgement and their credit",
-      "format": "One screen: outcome, risk, the decision you need",
-      "do": "Tell them first. Bring a recommendation with two options.",
-      "dont": "Correct them in public, or let them hear news about your topic from someone above them",
-      "cadence": "Weekly 1:1, plus the same day for any red risk"
-    },
-    "pmo": {
-      "name": "PMO",
-      "cares": "Dates, dependencies, RAID entries, a status they can defend",
-      "stance": "Reliable source who reports slips early",
-      "format": "Status, date, change since last week, what is blocked",
-      "do": "Give a date with a confidence level. Log it in their tool.",
-      "dont": "Say 'almost done', or explain architecture when they asked for a date",
-      "cadence": "Fixed weekly slot, before their report closes"
-    },
-    "peer": {
-      "name": "Peer",
-      "cares": "Fair trade, clear ownership, no hidden hand-offs",
-      "stance": "Equal who asks, never instructs",
-      "format": "Context, the ask, why them, what you give back",
-      "do": "Ask before you assign. Thank them where others can see it.",
-      "dont": "Copy their manager on the first ask",
-      "cadence": "At agreed checkpoints only"
-    },
-    "colleague": {
-      "name": "Colleague",
-      "cares": "Clarity, growth, knowing what good looks like",
-      "stance": "Coach who hands over the result, not the method",
-      "format": "Outcome, limits, help available, check-in date",
-      "do": "Ask them to play the brief back in their own words",
-      "dont": "Take the task back at the first wobble",
-      "cadence": "First check at about 20% done, then midway"
-    },
-    "virtual": {
-      "name": "Virtual team",
-      "cares": "Written context, fair hours, being seen",
-      "stance": "Host who writes everything down",
-      "format": "Written brief, one owner, due time in their time zone",
-      "do": "Record decisions in one place. Rotate awkward meeting hours.",
-      "dont": "Decide in a side chat, or read silence as agreement",
-      "cadence": "Async update twice a week, one live call"
-    },
-    "mentor": {
-      "name": "Mentor",
-      "cares": "Judgement, learning, how you think about the business",
-      "stance": "Learner who brings questions, not escalations",
-      "format": "One lesson, one question, one line of credit to boss and team",
-      "do": "Tell your boss beforehand and share what you learned after",
-      "dont": "Report status, raise complaints, or ask for decisions your boss owns",
-      "cadence": "Monthly or every six weeks, on a rhythm your boss knows about"
-    }
+ "personas": {
+  "boss": {
+   "name": "Boss",
+   "cares": "No surprises, their own standing, options they can choose from",
+   "stance": "Partner who protects their judgement and their credit",
+   "format": "One screen: outcome, risk, the decision you need",
+   "do": "Tell them first. Bring a recommendation with two options.",
+   "dont": "Correct them in public, or let them hear news about your topic from someone above them",
+   "cadence": "Weekly 1:1, plus the same day for any red risk"
   },
-  "aspects": [
+  "pmo": {
+   "name": "PMO",
+   "cares": "Dates, dependencies, RAID entries, a status they can defend",
+   "stance": "Reliable source who reports slips early",
+   "format": "Status, date, change since last week, what is blocked",
+   "do": "Give a date with a confidence level. Log it in their tool.",
+   "dont": "Say 'almost done', or explain architecture when they asked for a date",
+   "cadence": "Fixed weekly slot, before their report closes"
+  },
+  "peer": {
+   "name": "Peer",
+   "cares": "Fair trade, clear ownership, no hidden hand-offs",
+   "stance": "Equal who asks, never instructs",
+   "format": "Context, the ask, why them, what you give back",
+   "do": "Ask before you assign. Thank them where others can see it.",
+   "dont": "Copy their manager on the first ask",
+   "cadence": "At agreed checkpoints only"
+  },
+  "colleague": {
+   "name": "Colleague",
+   "cares": "Clarity, growth, knowing what good looks like",
+   "stance": "Coach who hands over the result, not the method",
+   "format": "Outcome, limits, help available, check-in date",
+   "do": "Ask them to play the brief back in their own words",
+   "dont": "Take the task back at the first wobble",
+   "cadence": "First check at about 20% done, then midway"
+  },
+  "virtual": {
+   "name": "Virtual team",
+   "cares": "Written context, fair hours, being seen",
+   "stance": "Host who writes everything down",
+   "format": "Written brief, one owner, due time in their time zone",
+   "do": "Record decisions in one place. Rotate awkward meeting hours.",
+   "dont": "Decide in a side chat, or read silence as agreement",
+   "cadence": "Async update twice a week, one live call"
+  },
+  "partner": {
+   "name": "Partner",
+   "cares": "Clear scope, prompt decisions, being paid for what was agreed",
+   "stance": "Client who sets the result, the limit and the check",
+   "format": "Scope, budget line, contract reference, date, how we accept it",
+   "do": "Give one voice: agree with your boss first, then brief the partner",
+   "dont": "Ask for extra work in a chat that the contract does not cover",
+   "cadence": "Weekly progress against scope, and a check at each milestone"
+  },
+  "mentor": {
+   "name": "Mentor",
+   "cares": "Judgement, learning, how you think about the business",
+   "stance": "Learner who brings questions, not escalations",
+   "format": "One lesson, one question, one line of credit to boss and team",
+   "do": "Tell your boss beforehand and share what you learned after",
+   "dont": "Report status, raise complaints, or ask for decisions your boss owns",
+   "cadence": "Monthly or every six weeks, on a rhythm your boss knows about"
+  }
+ },
+ "aspects": [
+  {
+   "id": "commit",
+   "name": "Commit",
+   "what": "A promise I make to support or deliver something",
+   "coach": "The dependable one",
+   "trust": "Integrity",
+   "goal": "Promise less, keep all of it",
+   "who": "Promised to",
+   "due": "Due date",
+   "fields": [
     {
-      "id": "commit",
-      "name": "Commit",
-      "what": "A promise I make to support or deliver something",
-      "coach": "The dependable one",
-      "trust": "Integrity",
-      "goal": "Promise less, keep all of it",
-      "who": "Promised to",
-      "due": "Due date",
-      "fields": [
-        {
-          "key": "commit.promise-in-one-sentence",
-          "label": "Promise in one sentence"
-        },
-        {
-          "key": "commit.if-then-plan",
-          "label": "If-then plan"
-        },
-        {
-          "key": "commit.what-i-will-drop-to-fit-it",
-          "label": "What I will drop to fit it"
-        },
-        {
-          "key": "commit.proof-of-delivery",
-          "label": "Proof of delivery"
-        }
-      ],
-      "flow": [
-        "Draft",
-        "Promised",
-        "At risk",
-        "Renegotiated",
-        "Kept"
-      ],
-      "reminder": "Remind me at 50% of the time left and 2 days before. If at risk, prompt me to renegotiate the same day.",
-      "models": [
-        [
-          "Law 4",
-          "Say less than necessary: one clear promise, no padding"
-        ],
-        [
-          "Habit 3",
-          "Put first things first: every yes names what it displaces"
-        ],
-        [
-          "GTD",
-          "Every commitment has a next action"
-        ],
-        [
-          "If-then plan",
-          "When X happens, I will do Y"
-        ]
-      ],
-      "trap": "Saying yes in the room to look helpful",
-      "done": "The receiver confirms it, not me",
-      "say": {
-        "boss": "You will have the options paper by end of day. If the vendor reply slips, you will hear from me by three.",
-        "pmo": "Committed for the 14th at 80% confidence. The open dependency is the firewall change.",
-        "peer": "I will take the interface spec. You keep the data mapping. Does that split feel fair?",
-        "colleague": "I promised you a review by Wednesday and it is in my calendar.",
-        "virtual": "I will post the decision note by 16:00 your time on Tuesday.",
-        "mentor": "I said I would try your advice on framing cost first. I will tell you how it landed."
-      }
+     "key": "commit.promise-in-one-sentence",
+     "label": "Promise in one sentence"
     },
     {
-      "id": "meet",
-      "name": "Meet",
-      "what": "A meeting I organise or attend for the topic",
-      "coach": "The host who ends early",
-      "trust": "Benevolence",
-      "goal": "Leave with a decision, an owner and a date",
-      "who": "Key person",
-      "due": "Meeting date",
-      "fields": [
-        {
-          "key": "meet.my-role-organise-or-attend",
-          "label": "My role (organise or attend)"
-        },
-        {
-          "key": "meet.questions-to-answer",
-          "label": "Questions to answer"
-        },
-        {
-          "key": "meet.decision-needed",
-          "label": "Decision needed"
-        },
-        {
-          "key": "meet.pre-read-sent",
-          "label": "Pre-read sent"
-        },
-        {
-          "key": "meet.decisions-owners-and-dates",
-          "label": "Decisions, owners and dates"
-        }
-      ],
-      "flow": [
-        "Planned",
-        "Pre-read sent",
-        "Held",
-        "Notes shared",
-        "Actions closed"
-      ],
-      "reminder": "Ask for the questions 24 hours before. Ask for notes within 2 hours after.",
-      "models": [
-        [
-          "Habit 5",
-          "Seek first to understand: ask before presenting"
-        ],
-        [
-          "Question agenda",
-          "Write the agenda as questions to answer"
-        ],
-        [
-          "Law 35",
-          "Timing: brief key people before the room, not in it"
-        ],
-        [
-          "GTD",
-          "Every action leaves with a single owner"
-        ]
-      ],
-      "trap": "Holding a meeting with no decision to make",
-      "done": "Every action has one name and one date",
-      "say": {
-        "boss": "Before Thursday's review, may I take 5 minutes to check the direction with you?",
-        "pmo": "Three questions for this call: is the date firm, what blocks it, who owns the change?",
-        "peer": "I would like your view before I present this. What am I missing?",
-        "colleague": "Please lead the integration part. I will back you up.",
-        "virtual": "Notes and recording are in the topic page. Reply by Wednesday if you disagree.",
-        "mentor": "May I have 20 minutes this month? I have one question about influencing without authority."
-      }
+     "key": "commit.if-then-plan",
+     "label": "If-then plan"
     },
     {
-      "id": "deploy",
-      "name": "Deploy",
-      "what": "Sub-tasks I hand to colleagues or the virtual team",
-      "coach": "The coach",
-      "trust": "Benevolence",
-      "goal": "Hand over the result, keep the accountability",
-      "who": "Owner",
-      "due": "Due date",
-      "fields": [
-        {
-          "key": "deploy.desired-result",
-          "label": "Desired result"
-        },
-        {
-          "key": "deploy.guidelines-and-limits",
-          "label": "Guidelines and limits"
-        },
-        {
-          "key": "deploy.resources-and-access",
-          "label": "Resources and access"
-        },
-        {
-          "key": "deploy.check-in-dates",
-          "label": "Check-in dates"
-        },
-        {
-          "key": "deploy.what-happens-when-it-is-done",
-          "label": "What happens when it is done"
-        },
-        {
-          "key": "deploy.owner-s-time-zone",
-          "label": "Owner's time zone"
-        }
-      ],
-      "flow": [
-        "Briefed",
-        "Played back",
-        "Under way",
-        "Checked",
-        "Accepted"
-      ],
-      "reminder": "Check in at about 20% and midway. No daily chasing between checkpoints.",
-      "models": [
-        [
-          "Stewardship delegation",
-          "Result, guidelines, resources, accountability, consequences"
-        ],
-        [
-          "Play-back brief",
-          "The owner repeats the brief in their own words"
-        ],
-        [
-          "GTD",
-          "Goes on the Waiting For list with a date"
-        ],
-        [
-          "Written record",
-          "Documented work leans less on trust alone"
-        ]
-      ],
-      "trap": "Giving the task but keeping every decision",
-      "done": "Result accepted and the owner is credited by name",
-      "say": {
-        "boss": "I am giving the load test to a colleague, with me as back-up. You will still have one contact: me.",
-        "pmo": "Sub-task owner is a named colleague, due on the 8th. I stay accountable on your plan.",
-        "peer": "Two of your people would help here. May I agree the hours with you first?",
-        "colleague": "The result I need is a tested rollback in under 10 minutes. How you get there is yours. Can you play it back to me?",
-        "virtual": "Brief, access and due time (18:00 your time, Friday) are in the topic page. Tell me what is unclear.",
-        "mentor": "I am practising delegation. The team solved it a better way than I would have."
-      }
+     "key": "commit.what-i-will-drop-to-fit-it",
+     "label": "What I will drop to fit it"
     },
     {
-      "id": "support",
-      "name": "Support",
-      "what": "Help I give to, or do alongside, the PMO, boss or colleagues",
-      "coach": "The quiet multiplier",
-      "trust": "Benevolence",
-      "goal": "Make others succeed, with an end date",
-      "who": "Who I am helping",
-      "due": "Exit date",
-      "fields": [
-        {
-          "key": "support.what-success-is-for-them",
-          "label": "What success is for them"
-        },
-        {
-          "key": "support.my-part-and-its-limit",
-          "label": "My part and its limit"
-        },
-        {
-          "key": "support.time-box",
-          "label": "Time box"
-        },
-        {
-          "key": "support.what-i-learned",
-          "label": "What I learned"
-        }
-      ],
-      "flow": [
-        "Asked",
-        "Agreed limit",
-        "Helping",
-        "Handed back"
-      ],
-      "reminder": "Ask me weekly: is this still help, or has it become mine?",
-      "models": [
-        [
-          "Habit 4",
-          "Think win-win: agree what each side gets"
-        ],
-        [
-          "Emotional bank account",
-          "Small help is a deposit, a missed promise is a withdrawal"
-        ],
-        [
-          "Law 13",
-          "Frame help around their interest, not your favour"
-        ],
-        [
-          "Habit 7",
-          "Protect your own capacity"
-        ]
-      ],
-      "trap": "Help that never ends and becomes unpaid ownership",
-      "done": "They can run it without me",
-      "say": {
-        "boss": "You have the steering committee on Friday. Would a one-page summary in your format help?",
-        "pmo": "I can clean up the dependency list with you for 30 minutes before the report closes.",
-        "peer": "I can pair with your team on the first two interfaces, until the 15th.",
-        "colleague": "Show me where it gets stuck and we will work through it together.",
-        "virtual": "I keep an open hour at 09:00 and 17:00, so both time zones can drop in.",
-        "mentor": "Is there a small piece of work where an architect's view would help the company?"
-      }
-    },
-    {
-      "id": "redirect",
-      "name": "Redirect",
-      "what": "Work that should sit with a peer, not with me",
-      "coach": "The honest broker",
-      "trust": "Integrity",
-      "goal": "Right owner, warm hand-over, nothing dropped",
-      "who": "Handing over to",
-      "due": "Date it leaves me",
-      "fields": [
-        {
-          "key": "redirect.why-it-fits-them-better",
-          "label": "Why it fits them better"
-        },
-        {
-          "key": "redirect.context-pack",
-          "label": "Context pack"
-        },
-        {
-          "key": "redirect.requester-informed",
-          "label": "Requester informed"
-        },
-        {
-          "key": "redirect.date-it-leaves-me",
-          "label": "Date it leaves me"
-        },
-        {
-          "key": "redirect.one-follow-up-date",
-          "label": "One follow-up date"
-        }
-      ],
-      "flow": [
-        "Considering",
-        "Asked",
-        "Accepted",
-        "Handed over",
-        "Confirmed"
-      ],
-      "reminder": "Stays on my list until the peer accepts. One follow-up after 3 working days.",
-      "models": [
-        [
-          "Habit 6",
-          "Synergise: use the stronger skill"
-        ],
-        [
-          "DACI",
-          "Name the driver and the approver"
-        ],
-        [
-          "Law 23",
-          "Concentrate your forces: pass on what is not yours"
-        ],
-        [
-          "GTD",
-          "Delegate it, then track it as Waiting For"
-        ]
-      ],
-      "trap": "Forwarding an email and calling it handed over",
-      "done": "The peer has said yes and the requester knows",
-      "say": {
-        "boss": "This sits closer to the platform team. With your agreement I will ask my peer there and stay on for the handover.",
-        "pmo": "Owner changes from me to my peer on the 5th, already agreed with them. Please update the plan.",
-        "peer": "You know this area better than I do. Would you be willing to take it? I will bring the context and tell the requester.",
-        "colleague": "I know the right person for this. I will introduce you both and stay until it is moving.",
-        "virtual": "The new owner starts on Monday. Same channel, same dates.",
-        "mentor": "How do you decide what to let go of?"
-      }
-    },
-    {
-      "id": "prompt",
-      "name": "Prompt",
-      "what": "Regular coordination and polite follow-up until the topic closes",
-      "coach": "The steady drumbeat",
-      "trust": "Ability",
-      "goal": "Nobody is surprised, nobody feels chased",
-      "who": "Waiting on",
-      "due": "Needed by",
-      "fields": [
-        {
-          "key": "prompt.waiting-for-what",
-          "label": "Waiting for what"
-        },
-        {
-          "key": "prompt.asked-on",
-          "label": "Asked on"
-        },
-        {
-          "key": "prompt.channel",
-          "label": "Channel"
-        }
-      ],
-      "flow": [
-        "Scheduled",
-        "Sent",
-        "Answered",
-        "Escalate with notice",
-        "Closed"
-      ],
-      "reminder": "Step 1 helpful, step 2 specific, step 3 offer options, step 4 escalate after telling them.",
-      "models": [
-        [
-          "GTD",
-          "Waiting For list, checked in the weekly review"
-        ],
-        [
-          "Law 29",
-          "Plan all the way to the end: define closed on day one"
-        ],
-        [
-          "Law 9",
-          "Win through actions: attach something useful"
-        ],
-        [
-          "If-then plan",
-          "If no reply by Tuesday, call instead of writing"
-        ]
-      ],
-      "trap": "'Any update?' with nothing new in it",
-      "done": "The topic meets its closing definition",
-      "say": {
-        "boss": "Quick heads-up: on track, one risk, nothing needed from you today.",
-        "pmo": "Your report closes at 15:00, so here is my line ready to paste.",
-        "peer": "I am finishing the design on Thursday. Is your interface list still good for Wednesday, or shall I plan around it?",
-        "colleague": "How is it going, and what would make it easier?",
-        "virtual": "Checkpoint day. Please add one line: done, next, blocked.",
-        "mentor": "Following up on your advice: I tried it, and here is what changed."
-      }
-    },
-    {
-      "id": "template",
-      "name": "Template",
-      "what": "Steps that worked, saved to reuse",
-      "coach": "The craftsperson",
-      "trust": "Ability",
-      "goal": "Solve it once, share it with credit",
-      "who": "Who proved it",
-      "due": "Last improved",
-      "fields": [
-        {
-          "key": "template.when-to-use-it",
-          "label": "When to use it"
-        },
-        {
-          "key": "template.steps",
-          "label": "Steps"
-        },
-        {
-          "key": "template.share-with",
-          "label": "Share with"
-        }
-      ],
-      "flow": [
-        "Captured",
-        "Tried twice",
-        "Proven",
-        "Shared",
-        "Retired"
-      ],
-      "reminder": "Ask at topic close: which steps should we keep?",
-      "models": [
-        [
-          "Habit 7",
-          "Sharpen the saw: improve after each use"
-        ],
-        [
-          "Checklists",
-          "Short, tested, only the steps people miss"
-        ],
-        [
-          "GTD",
-          "A trusted system outside your head"
-        ],
-        [
-          "Law 5",
-          "Reputation: be known for reusable work"
-        ]
-      ],
-      "trap": "Templates nobody has tested",
-      "done": "Someone else used it without asking me",
-      "say": {
-        "boss": "This checklist worked twice. Would you like to share it with the department under your name and the team's?",
-        "pmo": "Can this become the standard gate list for integration topics?",
-        "peer": "Yours worked better than mine. May I add your steps and your name?",
-        "colleague": "Use this as a start and change what does not fit.",
-        "virtual": "The template is in the topic page. Suggest edits there.",
-        "mentor": "Your question about cost first is now a step in how I work."
-      }
+     "key": "commit.proof-of-delivery",
+     "label": "Proof of delivery"
     }
-  ]
+   ],
+   "flow": [
+    "Draft",
+    "Promised",
+    "At risk",
+    "Renegotiated",
+    "Kept"
+   ],
+   "reminder": "Remind me at 50% of the time left and 2 days before. If at risk, prompt me to renegotiate the same day.",
+   "models": [
+    [
+     "Law 4",
+     "Say less than necessary: one clear promise, no padding"
+    ],
+    [
+     "Habit 3",
+     "Put first things first: every yes names what it displaces"
+    ],
+    [
+     "GTD",
+     "Every commitment has a next action"
+    ],
+    [
+     "If-then plan",
+     "When X happens, I will do Y"
+    ]
+   ],
+   "trap": "Saying yes in the room to look helpful",
+   "done": "The receiver confirms it, not me",
+   "say": {
+    "boss": "You will have the options paper by end of day. If the vendor reply slips, you will hear from me by three.",
+    "pmo": "Committed for the 14th at 80% confidence. The open dependency is the firewall change.",
+    "peer": "I will take the interface spec. You keep the data mapping. Does that split feel fair?",
+    "colleague": "I promised you a review by Wednesday and it is in my calendar.",
+    "virtual": "I will post the decision note by 16:00 your time on Tuesday.",
+    "partner": "You will have our decision on the draft by Thursday, so your team is not left waiting.",
+    "mentor": "I said I would try your advice on framing cost first. I will tell you how it landed."
+   }
+  },
+  {
+   "id": "meet",
+   "name": "Meet",
+   "what": "A meeting I organise or attend for the topic",
+   "coach": "The host who ends early",
+   "trust": "Benevolence",
+   "goal": "Leave with a decision, an owner and a date",
+   "who": "Key person",
+   "due": "Meeting date",
+   "fields": [
+    {
+     "key": "meet.my-role-organise-or-attend",
+     "label": "My role (organise or attend)"
+    },
+    {
+     "key": "meet.questions-to-answer",
+     "label": "Questions to answer"
+    },
+    {
+     "key": "meet.decision-needed",
+     "label": "Decision needed"
+    },
+    {
+     "key": "meet.pre-read-sent",
+     "label": "Pre-read sent"
+    },
+    {
+     "key": "meet.decisions-owners-and-dates",
+     "label": "Decisions, owners and dates"
+    }
+   ],
+   "flow": [
+    "Planned",
+    "Pre-read sent",
+    "Held",
+    "Notes shared",
+    "Actions closed"
+   ],
+   "reminder": "Ask for the questions 24 hours before. Ask for notes within 2 hours after.",
+   "models": [
+    [
+     "Habit 5",
+     "Seek first to understand: ask before presenting"
+    ],
+    [
+     "Question agenda",
+     "Write the agenda as questions to answer"
+    ],
+    [
+     "Law 35",
+     "Timing: brief key people before the room, not in it"
+    ],
+    [
+     "GTD",
+     "Every action leaves with a single owner"
+    ]
+   ],
+   "trap": "Holding a meeting with no decision to make",
+   "done": "Every action has one name and one date",
+   "say": {
+    "boss": "Before Thursday's review, may I take 5 minutes to check the direction with you?",
+    "pmo": "Three questions for this call: is the date firm, what blocks it, who owns the change?",
+    "peer": "I would like your view before I present this. What am I missing?",
+    "colleague": "Please lead the integration part. I will back you up.",
+    "virtual": "Notes and recording are in the topic page. Reply by Wednesday if you disagree.",
+    "partner": "One outcome today: agree what is in scope for phase one, what is not, and who signs it off.",
+    "mentor": "May I have 20 minutes this month? I have one question about influencing without authority."
+   }
+  },
+  {
+   "id": "deploy",
+   "name": "Deploy",
+   "what": "Sub-tasks I hand to colleagues or the virtual team",
+   "coach": "The coach",
+   "trust": "Benevolence",
+   "goal": "Hand over the result, keep the accountability",
+   "who": "Owner",
+   "due": "Due date",
+   "fields": [
+    {
+     "key": "deploy.desired-result",
+     "label": "Desired result"
+    },
+    {
+     "key": "deploy.guidelines-and-limits",
+     "label": "Guidelines and limits"
+    },
+    {
+     "key": "deploy.resources-and-access",
+     "label": "Resources and access"
+    },
+    {
+     "key": "deploy.check-in-dates",
+     "label": "Check-in dates"
+    },
+    {
+     "key": "deploy.what-happens-when-it-is-done",
+     "label": "What happens when it is done"
+    },
+    {
+     "key": "deploy.owner-s-time-zone",
+     "label": "Owner's time zone"
+    }
+   ],
+   "flow": [
+    "Briefed",
+    "Played back",
+    "Under way",
+    "Checked",
+    "Accepted"
+   ],
+   "reminder": "Check in at about 20% and midway. No daily chasing between checkpoints.",
+   "models": [
+    [
+     "Stewardship delegation",
+     "Result, guidelines, resources, accountability, consequences"
+    ],
+    [
+     "Play-back brief",
+     "The owner repeats the brief in their own words"
+    ],
+    [
+     "GTD",
+     "Goes on the Waiting For list with a date"
+    ],
+    [
+     "Written record",
+     "Documented work leans less on trust alone"
+    ]
+   ],
+   "trap": "Giving the task but keeping every decision",
+   "done": "Result accepted and the owner is credited by name",
+   "say": {
+    "boss": "I am giving the load test to a colleague, with me as back-up. You will still have one contact: me.",
+    "pmo": "Sub-task owner is a named colleague, due on the 8th. I stay accountable on your plan.",
+    "peer": "Two of your people would help here. May I agree the hours with you first?",
+    "colleague": "The result I need is a tested rollback in under 10 minutes. How you get there is yours. Can you play it back to me?",
+    "virtual": "Brief, access and due time (18:00 your time, Friday) are in the topic page. Tell me what is unclear.",
+    "partner": "The work order covers two connectors by the 20th. We accept them when the load test passes on our data.",
+    "mentor": "I am practising delegation. The team solved it a better way than I would have."
+   }
+  },
+  {
+   "id": "support",
+   "name": "Support",
+   "what": "Help I give to, or do alongside, the PMO, boss or colleagues",
+   "coach": "The quiet multiplier",
+   "trust": "Benevolence",
+   "goal": "Make others succeed, with an end date",
+   "who": "Who I am helping",
+   "due": "Exit date",
+   "fields": [
+    {
+     "key": "support.what-success-is-for-them",
+     "label": "What success is for them"
+    },
+    {
+     "key": "support.my-part-and-its-limit",
+     "label": "My part and its limit"
+    },
+    {
+     "key": "support.time-box",
+     "label": "Time box"
+    },
+    {
+     "key": "support.what-i-learned",
+     "label": "What I learned"
+    }
+   ],
+   "flow": [
+    "Asked",
+    "Agreed limit",
+    "Helping",
+    "Handed back"
+   ],
+   "reminder": "Ask me weekly: is this still help, or has it become mine?",
+   "models": [
+    [
+     "Habit 4",
+     "Think win-win: agree what each side gets"
+    ],
+    [
+     "Emotional bank account",
+     "Small help is a deposit, a missed promise is a withdrawal"
+    ],
+    [
+     "Law 13",
+     "Frame help around their interest, not your favour"
+    ],
+    [
+     "Habit 7",
+     "Protect your own capacity"
+    ]
+   ],
+   "trap": "Help that never ends and becomes unpaid ownership",
+   "done": "They can run it without me",
+   "say": {
+    "boss": "You have the steering committee on Friday. Would a one-page summary in your format help?",
+    "pmo": "I can clean up the dependency list with you for 30 minutes before the report closes.",
+    "peer": "I can pair with your team on the first two interfaces, until the 15th.",
+    "colleague": "Show me where it gets stuck and we will work through it together.",
+    "virtual": "I keep an open hour at 09:00 and 17:00, so both time zones can drop in.",
+    "partner": "What do you need from us to hold the date? I will clear access and answers. Scope changes go through my boss and me.",
+    "mentor": "Is there a small piece of work where an architect's view would help the company?"
+   }
+  },
+  {
+   "id": "redirect",
+   "name": "Redirect",
+   "what": "Work that should sit with a peer, not with me",
+   "coach": "The honest broker",
+   "trust": "Integrity",
+   "goal": "Right owner, warm hand-over, nothing dropped",
+   "who": "Handing over to",
+   "due": "Date it leaves me",
+   "fields": [
+    {
+     "key": "redirect.why-it-fits-them-better",
+     "label": "Why it fits them better"
+    },
+    {
+     "key": "redirect.context-pack",
+     "label": "Context pack"
+    },
+    {
+     "key": "redirect.requester-informed",
+     "label": "Requester informed"
+    },
+    {
+     "key": "redirect.date-it-leaves-me",
+     "label": "Date it leaves me"
+    },
+    {
+     "key": "redirect.one-follow-up-date",
+     "label": "One follow-up date"
+    }
+   ],
+   "flow": [
+    "Considering",
+    "Asked",
+    "Accepted",
+    "Handed over",
+    "Confirmed"
+   ],
+   "reminder": "Stays on my list until the peer accepts. One follow-up after 3 working days.",
+   "models": [
+    [
+     "Habit 6",
+     "Synergise: use the stronger skill"
+    ],
+    [
+     "DACI",
+     "Name the driver and the approver"
+    ],
+    [
+     "Law 23",
+     "Concentrate your forces: pass on what is not yours"
+    ],
+    [
+     "GTD",
+     "Delegate it, then track it as Waiting For"
+    ]
+   ],
+   "trap": "Forwarding an email and calling it handed over",
+   "done": "The peer has said yes and the requester knows",
+   "say": {
+    "boss": "This sits closer to the platform team. With your agreement I will ask my peer there and stay on for the handover.",
+    "pmo": "Owner changes from me to my peer on the 5th, already agreed with them. Please update the plan.",
+    "peer": "You know this area better than I do. Would you be willing to take it? I will bring the context and tell the requester.",
+    "colleague": "I know the right person for this. I will introduce you both and stay until it is moving.",
+    "virtual": "The new owner starts on Monday. Same channel, same dates.",
+    "partner": "This fits your work package better than my team. Budget and contract are confirmed, and I stay your contact.",
+    "mentor": "How do you decide what to let go of?"
+   }
+  },
+  {
+   "id": "prompt",
+   "name": "Prompt",
+   "what": "Regular coordination and polite follow-up until the topic closes",
+   "coach": "The steady drumbeat",
+   "trust": "Ability",
+   "goal": "Nobody is surprised, nobody feels chased",
+   "who": "Waiting on",
+   "due": "Needed by",
+   "fields": [
+    {
+     "key": "prompt.waiting-for-what",
+     "label": "Waiting for what"
+    },
+    {
+     "key": "prompt.asked-on",
+     "label": "Asked on"
+    },
+    {
+     "key": "prompt.channel",
+     "label": "Channel"
+    }
+   ],
+   "flow": [
+    "Scheduled",
+    "Sent",
+    "Answered",
+    "Escalate with notice",
+    "Closed"
+   ],
+   "reminder": "Step 1 helpful, step 2 specific, step 3 offer options, step 4 escalate after telling them.",
+   "models": [
+    [
+     "GTD",
+     "Waiting For list, checked in the weekly review"
+    ],
+    [
+     "Law 29",
+     "Plan all the way to the end: define closed on day one"
+    ],
+    [
+     "Law 9",
+     "Win through actions: attach something useful"
+    ],
+    [
+     "If-then plan",
+     "If no reply by Tuesday, call instead of writing"
+    ]
+   ],
+   "trap": "'Any update?' with nothing new in it",
+   "done": "The topic meets its closing definition",
+   "say": {
+    "boss": "Quick heads-up: on track, one risk, nothing needed from you today.",
+    "pmo": "Your report closes at 15:00, so here is my line ready to paste.",
+    "peer": "I am finishing the design on Thursday. Is your interface list still good for Wednesday, or shall I plan around it?",
+    "colleague": "How is it going, and what would make it easier?",
+    "virtual": "Checkpoint day. Please add one line: done, next, blocked.",
+    "partner": "The milestone is due Friday. Please send what is done, what is open, and any cost risk.",
+    "mentor": "Following up on your advice: I tried it, and here is what changed."
+   }
+  },
+  {
+   "id": "template",
+   "name": "Template",
+   "what": "Steps that worked, saved to reuse",
+   "coach": "The craftsperson",
+   "trust": "Ability",
+   "goal": "Solve it once, share it with credit",
+   "who": "Who proved it",
+   "due": "Last improved",
+   "fields": [
+    {
+     "key": "template.when-to-use-it",
+     "label": "When to use it"
+    },
+    {
+     "key": "template.steps",
+     "label": "Steps"
+    },
+    {
+     "key": "template.share-with",
+     "label": "Share with"
+    }
+   ],
+   "flow": [
+    "Captured",
+    "Tried twice",
+    "Proven",
+    "Shared",
+    "Retired"
+   ],
+   "reminder": "Ask at topic close: which steps should we keep?",
+   "models": [
+    [
+     "Habit 7",
+     "Sharpen the saw: improve after each use"
+    ],
+    [
+     "Checklists",
+     "Short, tested, only the steps people miss"
+    ],
+    [
+     "GTD",
+     "A trusted system outside your head"
+    ],
+    [
+     "Law 5",
+     "Reputation: be known for reusable work"
+    ]
+   ],
+   "trap": "Templates nobody has tested",
+   "done": "Someone else used it without asking me",
+   "say": {
+    "boss": "This checklist worked twice. Would you like to share it with the department under your name and the team's?",
+    "pmo": "Can this become the standard gate list for integration topics?",
+    "peer": "Yours worked better than mine. May I add your steps and your name?",
+    "colleague": "Use this as a start and change what does not fit.",
+    "virtual": "The template is in the topic page. Suggest edits there.",
+    "partner": "Here is the acceptance checklist we used last time. Please plan against it from day one.",
+    "mentor": "Your question about cost first is now a step in how I work."
+   }
+  }
+ ]
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { defaultSettings, starter } from '../domain/defaults';
+import { linkNames } from '../domain/rules';
 import { TABLES, type Data, type Settings, type TableName, type Tables } from '../domain/types';
 import { eraseEverything, readAll, replaceAll, writeChanges, type Change } from './db';
 import { readData, readRecord } from './validate';
@@ -80,6 +81,7 @@ export async function load(): Promise<void> {
       apply(ch); pending.set(keyOf(ch), ch);
     }
   } catch { /* an unreadable journal is dropped */ }
+  data = linkNames(data);
   await flush();
   if ('BroadcastChannel' in globalThis && !channel) {
     channel = new BroadcastChannel('oodai');
@@ -111,7 +113,7 @@ export async function swapAll(next: Data): Promise<void> {
   await flush();
   await replaceAll(next);
   pending.clear(); journal();
-  data = next; saveState = 'saved';
+  data = linkNames(next); saveState = 'saved';
   channel?.postMessage('reload');
   tell();
 }

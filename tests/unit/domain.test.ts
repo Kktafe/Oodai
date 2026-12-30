@@ -5,7 +5,7 @@ import { newAgent, newItem, newNote, newPerson, newTopic, starter } from '../../
 import { calendarFile } from '../../src/domain/ics';
 import { followUp } from '../../src/domain/messages';
 import { aspects, personas } from '../../src/domain/metadata';
-import { afterPrompt, balance, doneChanges, mentorMessage, mentorReady, needsBoss, promisesKept, todayList } from '../../src/domain/rules';
+import { afterPrompt, balance, doneChanges, mentorMessage, mentorReady, needsBoss, promisesKept, todayList, cloneTopic, creditNames, linkNames, partnerGaps, stepsOf, workItems } from '../../src/domain/rules';
 import { ASPECTS, PERSONAS } from '../../src/domain/types';
 import { pleatAngles } from '../../src/ui/Fan';
 import { parseRoute } from '../../src/ui/router';
@@ -105,4 +105,38 @@ describe('fan and addresses', () => {
     for (let n = 1; n <= 7; n++) { const a = pleatAngles(n); expect(a).toHaveLength(n); expect(a[0]!.from).toBeGreaterThanOrEqual(83); expect(a.at(-1)!.to).toBeLessThanOrEqual(182.5); }
   });
   it('reads addresses and falls back to Today', () => { expect(parseRoute('#/item/a-1')).toEqual({ page: 'item', id: 'a-1' }); expect(parseRoute('#/<x>')).toEqual({ page: 'today', id: '' }); expect(parseRoute('')).toEqual({ page: 'today', id: '' }); });
+});
+describe('personal topics', () => {
+  const p = newTopic({ origin: 'personal' }), w = newTopic(), mine = newItem({ aspect: 'commit', topicId: p.id, due: DAY }), work = newItem({ aspect: 'commit', topicId: w.id, due: DAY }), loose = newItem();
+  it('stay out of every work list and never ask for the boss', () => {
+    const l = todayList([mine, work, loose], [p, w], DAY);
+    expect(l.personal).toEqual([mine]); expect(l.now).toEqual([work]); expect(l.unsorted).toEqual([loose]);
+    expect(workItems([mine, work, loose], [p, w])).toEqual([work, loose]); expect(needsBoss(p)).toBe(false);
+  });
+});
+describe('partners', () => {
+  const partner = newPerson({ persona: 'partner' }), i = newItem({ aspect: 'deploy', partnerChecks: [true, false, false] });
+  it('flags open work given to a partner until all is settled', () => {
+    expect(partnerGaps(i, partner)).toHaveLength(2); expect(partnerGaps({ ...i, partnerChecks: [true, true, true] }, partner)).toEqual([]);
+    expect(partnerGaps(i, newPerson({ persona: 'peer' }))).toEqual([]); expect(partnerGaps({ ...i, direction: 'i-owe' }, partner)).toEqual([]); expect(partnerGaps({ ...i, doneAt: 1 }, partner)).toEqual([]);
+  });
+});
+describe('copying a topic', () => {
+  const t = newTopic({ title: 'Gateway', due: DAY, closing: 'Live', bossKnowsAt: 5, closedAt: 6, assignedById: 'b' });
+  const a = newItem({ title: 'One', aspect: 'deploy', personId: 'x', due: DAY, step: 3, doneAt: 9, agentResult: 'secret', promptAt: DAY, prompts: 2, partnerChecks: [true, true, true], fields: { 'deploy.a': 'b' }, createdAt: 2 }), b = newItem({ title: 'Zero', aspect: 'meet', createdAt: 1 });
+  const c = cloneTopic(t, [a, b], 100);
+  it('keeps steps, details and people', () => { expect(c.topic).toMatchObject({ title: 'Gateway (copy)', closing: 'Live', assignedById: 'b' }); expect(c.items.map((i) => i.title)).toEqual(['Zero', 'One']); expect(c.items[1]).toMatchObject({ personId: 'x', fields: { 'deploy.a': 'b' }, topicId: c.topic.id }); });
+  it('starts dates, progress and approvals again', () => {
+    expect(c.topic).toMatchObject({ due: '', bossKnowsAt: null, closedAt: null }); expect(c.items[1]).toMatchObject({ due: '', step: 0, doneAt: null, agentResult: '', promptAt: '', prompts: 0, partnerChecks: [false, false, false] });
+    expect(c.topic.id).not.toBe(t.id); expect(c.items[1]!.id).not.toBe(a.id); expect(c.items[1]!.fields).not.toBe(a.fields);
+  });
+  it('turns sorted items into template steps in order', () => { expect(stepsOf([a, newItem({ title: 'raw' }), b])).toEqual([{ aspect: 'meet', title: 'Zero' }, { aspect: 'deploy', title: 'One' }]); });
+});
+describe('names typed in version 1.0', () => {
+  const d = (credit: string, by: string) => ({ ...starter(), people: [newPerson({ id: 'p1', name: 'Asha' }), newPerson({ id: 'p2', name: 'Ravi' }), newPerson({ id: 'p3', name: 'ravi ' })], topics: [newTopic({ credit, assignedBy: by })] });
+  it('link only when exactly one person matches, and lose nothing', () => {
+    const t = linkNames(d('asha, Joseph; Ravi', ' ASHA ')).topics[0]!;
+    expect(t).toMatchObject({ assignedById: 'p1', assignedBy: '', creditIds: ['p1'], credit: 'Joseph, Ravi' }); expect(creditNames(t, d('', '').people)).toBe('Asha, Joseph, Ravi');
+    expect(linkNames(d('Joseph and the PMO', 'Ravi')).topics[0]).toMatchObject({ assignedById: '', assignedBy: 'Ravi', creditIds: [], credit: 'Joseph and the PMO' });
+  });
 });

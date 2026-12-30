@@ -21,14 +21,14 @@ const FIELD = /^[a-z]+\.[a-z-]{1,60}$/;
 
 const readers: { [K in TableName]: (r: Raw) => Omit<Tables[K], 'id' | 'updatedAt'> } = {
   topics: (r) => ({
-    title: str(r.title), origin: one(r.origin, ORIGINS, 'assigned'), assignedBy: str(r.assignedBy), due: day(r.due), closing: str(r.closing),
-    bossKnowsAt: timeOrNull(r.bossKnowsAt), credit: str(r.credit), closedAt: timeOrNull(r.closedAt), createdAt: time(r.createdAt),
+    title: str(r.title), origin: one(r.origin, ORIGINS, 'assigned'), assignedById: id(r.assignedById), assignedBy: str(r.assignedBy), due: day(r.due), closing: str(r.closing),
+    bossKnowsAt: timeOrNull(r.bossKnowsAt), creditIds: [...new Set(arr(r.creditIds).filter(idOk))].slice(0, 50), credit: str(r.credit), closedAt: timeOrNull(r.closedAt), createdAt: time(r.createdAt),
   }),
   items: (r) => ({
     title: str(r.title), topicId: id(r.topicId), aspect: one<AspectId | ''>(r.aspect, ASPECTS, ''), personId: id(r.personId), due: day(r.due),
     confidence: num(r.confidence, 0, 100, 80), direction: one(r.direction, ['i-owe', 'they-owe'] as const, 'i-owe'), step: Math.trunc(num(r.step, 0, 4, 0)),
     fields: isObj(r.fields) ? Object.fromEntries(Object.entries(r.fields).filter(([k, v]) => FIELD.test(k) && typeof v === 'string').map(([k, v]) => [k, str(v)])) : {},
-    agentId: id(r.agentId), agentResult: str(r.agentResult), promptAt: day(r.promptAt), tone: Math.trunc(num(r.tone, 1, 4, 1)),
+    agentId: id(r.agentId), agentResult: str(r.agentResult), promptAt: day(r.promptAt), partnerChecks: [0, 1, 2].map((n) => arr(r.partnerChecks)[n] === true), tone: Math.trunc(num(r.tone, 1, 4, 1)),
     prompts: Math.trunc(num(r.prompts, 0, 1e6, 0)), doneAt: timeOrNull(r.doneAt), createdAt: time(r.createdAt),
   }),
   people: (r) => ({ name: str(r.name), persona: one(r.persona, PERSONAS, 'colleague'), note: str(r.note), timeZone: str(r.timeZone, 64) }),

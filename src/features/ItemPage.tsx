@@ -5,9 +5,9 @@ import { today } from '../domain/dates';
 import { directionFor } from '../domain/defaults';
 import { calendarFile } from '../domain/ics';
 import { aspectOf, personas } from '../domain/metadata';
-import { doneChanges } from '../domain/rules';
+import { doneChanges, isPersonal, needsPartnerChecks, PARTNER_CHECKS } from '../domain/rules';
 import type { AspectId, Item, PersonaId } from '../domain/types';
-import { AspectBar, copy, Field, missing, Pick, Screen, Select, toast } from '../ui/components';
+import { AspectBar, copy, Field, missing, PersonPick, Pick, Screen, Select, toast } from '../ui/components';
 import { Icon } from '../ui/icons';
 import { back } from '../ui/router';
 
@@ -42,17 +42,19 @@ export function ItemPage({ id }: { id: string }) {
         <Field id="i-title" label="What is it?" area value={i.title} onInput={(title) => set({ title })} />
         <Select id="i-topic" label="Topic" value={topic ? i.topicId : ''} onChange={(topicId) => set({ topicId })} options={[['', 'No topic'], ...data.topics.filter((t) => !t.closedAt || t.id === i.topicId).map((t): [string, string] => [t.id, t.title || 'Untitled'])]} />
         <div class="two">
-          <Select id="i-who" label={meta?.who ?? 'Who'} value={person ? i.personId : ''} onChange={(personId) => set({ personId })} options={[['', 'Nobody yet'], ...data.people.map((p): [string, string] => [p.id, p.name || 'No name'])]} />
+          <PersonPick id="i-who" label={meta?.who ?? 'Who'} value={i.personId} onChange={(personId) => { if (personId !== i.personId) set({ personId, partnerChecks: [false, false, false] }); }} />
           <Field id="i-due" label={meta?.due ?? 'Due date'} type="date" value={i.due} onInput={(due) => set({ due })} />
         </div>
-        {!data.people.length && <a class="link" href="#/people">Add people first</a>}
+        {needsPartnerChecks(i, person) && <section class="card trim"><h2>Before {person?.name || 'the partner'} starts</h2>
+          {PARTNER_CHECKS.map((c, n) => <button key={c} class="check" type="button" aria-pressed={i.partnerChecks[n] ?? false} onClick={() => set({ partnerChecks: i.partnerChecks.map((v, k) => (k === n ? !v : v)) })}><span class="box"><Icon name="check" size={18} /></span><span>{c}</span></button>)}
+          <small>Anything left open stays on your Today list.</small></section>}
         {meta && <>
           <div class="field"><span class="lab">Status</span><div class="steps" role="group" aria-label="Status">{meta.flow.map((s, n) => <button key={s} type="button" aria-pressed={n === i.step} onClick={() => set({ step: n })}>{s}</button>)}</div></div>
           <div class="field"><span class="lab">Who owes whom</span><Pick label="Direction" value={i.direction} onPick={(direction) => set({ direction })} options={[['i-owe', 'I owe'], ['they-owe', 'They owe me']]} /></div>
           {i.aspect === 'commit' && <div class="field"><label for="i-sure">How sure am I: {i.confidence}%</label><input id="i-sure" type="range" min="10" max="100" step="10" value={i.confidence} onInput={(e) => set({ confidence: Number(e.currentTarget.value) })} /></div>}
           {meta.fields.map((f) => <Field key={f.key} id={f.key.replace('.', '-')} label={f.label} area value={i.fields[f.key] ?? ''} onInput={(v) => set({ fields: { ...i.fields, [f.key]: v } })} />)}
         </>}
-        {i.aspect === 'deploy' && <section class="card trim stack"><h2>Hand to an agent</h2>
+        {i.aspect === 'deploy' && !isPersonal(topic) && <section class="card trim stack"><h2>Hand to an agent</h2>
           <Select id="i-agent" label="Agent" value={agent ? i.agentId : ''} onChange={(agentId) => set({ agentId })} options={[['', 'No agent'], ...agents.map((a): [string, string] => [a.id, a.name || 'No name'])]} />
           {agent && <><small>This copies a brief and opens the project. You paste and send it, so nothing leaves the phone before that. People’s names are left out.</small>
             <button class="btn" type="button" onClick={() => void handOver()}><Icon name="agent" />{url ? `Copy brief and open ${agent.name || 'agent'}` : 'Copy brief'}</button>

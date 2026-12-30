@@ -1,6 +1,7 @@
 import { patchSettings, put, useStore } from '../data/store';
 import { newItem } from '../domain/defaults';
 import { aspectOf } from '../domain/metadata';
+import { isPersonal } from '../domain/rules';
 import type { AspectId } from '../domain/types';
 import { activeAspects, SaveNote, Select, toast } from '../ui/components';
 import { Fan } from '../ui/Fan';
@@ -27,7 +28,7 @@ export function Capture() {
         <div class="field"><label for="capture-text">What just came up?</label>
           <textarea id="capture-text" ref={ref} value={text} onInput={(e) => patchSettings({ captureDraft: e.currentTarget.value })} /></div>
         <p class="lab"><SaveNote /> as you type. Closing the app keeps this draft.</p>
-        {topics.length > 0 && <Select id="capture-topic" label="Topic" value={topicId} onChange={(v) => patchSettings({ captureTopicId: v })} options={[['', 'No topic yet'], ...topics.map((t): [string, string] => [t.id, t.title || 'Untitled'])]} />}
+        {topics.length > 0 && <Select id="capture-topic" label="Topic" value={topicId} onChange={(v) => patchSettings({ captureTopicId: v })} options={[['', 'No topic yet'], ...topics.map((t): [string, string] => [t.id, `${t.title || 'Untitled'}${isPersonal(t) ? ' (personal)' : ''}`])]} />}
         {text.trim() && <div class="bar"><button class="link" type="button" onClick={() => file('')}>Keep, sort later</button><button class="link" type="button" onClick={clear}>Clear</button></div>}
       </div>
       <div class="fanbox">

@@ -1,10 +1,11 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { label } from '../domain/dates';
-import { aspectOf, aspects } from '../domain/metadata';
-import { nextDay } from '../domain/rules';
+import { aspectOf, aspects, personas } from '../domain/metadata';
+import { newPerson } from '../domain/defaults';
+import { byPersona, nextDay } from '../domain/rules';
 import type { AspectId, Item, Person, Settings } from '../domain/types';
-import { useStore } from '../data/store';
+import { patch, put, useStore } from '../data/store';
 import { Icon, type IconName } from './icons';
 import { back, go } from './router';
 
@@ -95,6 +96,27 @@ export const Select = ({ id, label: name, value, onChange, options }: { id: stri
     <select id={id} value={value} onChange={(e) => onChange(e.currentTarget.value)}>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
   </div>
 );
+const NEW = '+new';
+/** Choose somebody from People, or type a new name. The first letter creates the person, so nothing needs a save button. */
+export function PersonPick({ id, label: name, value, onChange, none = 'Nobody yet', skip = [] }: { id: string; label: string; value: string; onChange: (id: string) => void; none?: string; skip?: string[] }) {
+  const { data } = useStore(), [adding, setAdding] = useState(false), made = useRef('');
+  const fresh = data.people.find((p) => p.id === made.current), known = data.people.some((p) => p.id === value);
+  // A ref, not state: fast typing sends the next letter before the screen is drawn again.
+  const type = (v: string) => { if (made.current) patch('people', made.current, { name: v }); else if (v.trim()) { const p = put('people', newPerson({ name: v })); made.current = p.id; onChange(p.id); } };
+  const options: [string, string][] = [['', none], ...byPersona(data.people).filter((p) => !skip.includes(p.id)).map((p): [string, string] => [p.id, `${p.name || 'No name'}, ${personas[p.persona].name}`]), [NEW, 'Someone new…']];
+  return <div class="stack">
+    <Select id={id} label={name} value={adding && !known ? NEW : known ? value : ''} options={options} onChange={(v) => { setAdding(v === NEW); made.current = ''; if (v !== NEW) onChange(v); }} />
+    {adding && <><Field id={`${id}-new`} label="New person’s name" value={fresh?.name ?? ''} onInput={type} />{fresh && <a class="link" href={`#/person/${fresh.id}`}>Set their persona</a>}</>}
+  </div>;
+}
+/** Several people, shown as names that can be taken off again. */
+export function PeoplePick({ id, label: name, ids, onChange }: { id: string; label: string; ids: string[]; onChange: (ids: string[]) => void }) {
+  const { data } = useStore(), chosen = ids.map((x) => data.people.find((p) => p.id === x)).filter((p) => p !== undefined);
+  return <div class="field"><span class="lab">{name}</span>
+    {chosen.length > 0 && <div class="steps">{chosen.map((p) => <button key={p.id} type="button" aria-label={`Remove ${p.name || 'this person'}`} onClick={() => onChange(ids.filter((x) => x !== p.id))}>{p.name || 'No name'} ✕</button>)}</div>}
+    <PersonPick id={id} label={chosen.length ? 'Add another' : 'Add a name'} none="Choose…" value="" skip={ids} onChange={(x) => { if (x) onChange([...ids, x]); }} />
+  </div>;
+}
 export const Switch = ({ id, label: name, note, on, onChange, disabled }: { id: string; label: ComponentChildren; note?: string; on: boolean; onChange: (v: boolean) => void; disabled?: boolean }) => (
   <div class="switch"><label for={id}><span>{name}</span>{note && <small>{note}</small>}</label>
     <input id={id} type="checkbox" role="switch" checked={on} disabled={disabled} onChange={(e) => onChange(e.currentTarget.checked)} /></div>
@@ -124,6 +146,11 @@ export function Toasts() {
   return <div class="toasts" role="status">{t && <p class="toast"><span>{t.text}</span>{t.act && <button type="button" onClick={() => { t.run?.(); set(null); }}>{t.act}</button>}</p>}</div>;
 }
 
+export function Sheet({ title, children, onClose }: { title: string; children: ComponentChildren; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { ref.current?.showModal?.(); }, []);
+  return <dialog ref={ref} class="sheet" aria-labelledby="sheet-title" onCancel={(e) => { e.preventDefault(); onClose(); }}><h2 id="sheet-title">{title}</h2>{children}</dialog>;
+}
 export function Confirm({ title, text, yes, onYes, onNo }: { title: string; text: string; yes: string; onYes: () => void; onNo: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal?.(); }, []);

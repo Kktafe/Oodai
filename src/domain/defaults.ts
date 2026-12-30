@@ -4,12 +4,12 @@ export const newId = (): string => crypto.randomUUID();
 const base = () => ({ id: newId(), updatedAt: Date.now() });
 
 export const newTopic = (p: Partial<Topic> = {}): Topic =>
-  ({ ...base(), title: '', origin: 'assigned', assignedBy: '', due: '', closing: '', bossKnowsAt: null, credit: '', closedAt: null, createdAt: Date.now(), ...p });
+  ({ ...base(), title: '', origin: 'assigned', assignedById: '', assignedBy: '', due: '', closing: '', bossKnowsAt: null, creditIds: [], credit: '', closedAt: null, createdAt: Date.now(), ...p });
 const THEY: AspectId[] = ['deploy', 'redirect', 'prompt'];
 export const directionFor = (a: AspectId | ''): Item['direction'] => (a && THEY.includes(a) ? 'they-owe' : 'i-owe');
 export const newItem = (p: Partial<Item> = {}): Item => ({
   ...base(), title: '', topicId: '', aspect: '', personId: '', due: '', confidence: 80, direction: directionFor(p.aspect ?? ''), step: 0, fields: {},
-  agentId: '', agentResult: '', promptAt: '', tone: 1, prompts: 0, doneAt: null, createdAt: Date.now(), ...p,
+  agentId: '', agentResult: '', promptAt: '', tone: 1, prompts: 0, partnerChecks: [false, false, false], doneAt: null, createdAt: Date.now(), ...p,
 });
 export const newPerson = (p: Partial<Person> = {}): Person => ({ ...base(), name: '', persona: 'colleague', note: '', timeZone: '', ...p });
 export const newAgent = (p: Partial<Agent> = {}): Agent => ({ ...base(), name: '', purpose: '', url: '', enabled: true, ...p });

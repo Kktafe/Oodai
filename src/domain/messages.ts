@@ -33,6 +33,12 @@ const lines: Record<PersonaId, [string, string, string, string]> = {
     'Hi {n}, on {t} would a short call, a smaller scope or a later time suit your day better?',
     'Hi {n}, I have not seen an update on {t}. I will need to tell the topic owner tomorrow. Please reply today, even if the answer is that you are blocked.',
   ],
+  partner: [
+    'Hi {n}, a quick check on {t}. Is anything missing from our side?',
+    'Hi {n}, for {t} please send a short update{d}: what is done, what is open, and any risk to cost or date.',
+    'Hi {n}, on {t} I see two ways forward within the agreed scope: deliver in two parts, or move the date. Which can your team commit to?',
+    'Hi {n}, {t} is now behind what we agreed. My boss and I would like to go through the plan and the contract terms with you today.',
+  ],
   mentor: [
     'Hello {n}, I tried your advice in {t}. Here is what changed, and one question it left me with.',
     'Hello {n}, may I have 20 minutes this month? I have one question that came out of {t}.',

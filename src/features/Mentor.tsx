@@ -1,4 +1,4 @@
-import { patch, put, remove, useStore } from '../data/store';
+import { getData, patch, put, remove, useStore } from '../data/store';
 import { stamp } from '../domain/dates';
 import { newNote } from '../domain/defaults';
 import { MENTOR_CHECKS, mentorMessage, mentorReady } from '../domain/rules';
@@ -9,7 +9,8 @@ export function Mentor() {
   const { data } = useStore(), all = [...data.notes].sort((a, b) => b.createdAt - a.createdAt);
   const n = all.find((x) => x.sharedAt === null), past = all.filter((x) => x.sharedAt !== null);
   // The first keystroke creates the note, so it is saved from the start.
-  const write = (text: string) => { if (n) patch('notes', n.id, { text }); else put('notes', newNote({ text })); };
+  // It asks the store, not the screen, because fast typing can outrun the drawing.
+  const write = (text: string) => { const n = getData().notes.find((x) => x.sharedAt === null); if (n) patch('notes', n.id, { text }); else put('notes', newNote({ text })); };
   const tick = (k: number) => { if (n) patch('notes', n.id, { checks: n.checks.map((c, i) => (i === k ? !c : c)) }); else { const f = newNote(); put('notes', { ...f, checks: f.checks.map((_, i) => i === k) }); } };
   const ready = !!n && mentorReady(n);
   const share = async () => { if (n && ready && (await copy(n.text))) { patch('notes', n.id, { sharedAt: Date.now() }); toast('Copied. Tell your boss what you learned after.', 'Undo', () => patch('notes', n.id, { sharedAt: null })); } };

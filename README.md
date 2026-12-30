@@ -3,7 +3,7 @@
 A private planner for topics, promises and people. It is an installable web app (PWA) for one-handed use. It works offline, and everything you type stays on your phone.
 
 - **Seven pleats:** Commit, Meet, Deploy, Support, Redirect, Prompt and Template. Each has its own fields, status steps and coaching. Switch any of them off in Settings.
-- **Six personas:** boss, PMO, peer, colleague, virtual team and mentor, with wording to suit each.
+- **Seven personas:** boss, PMO, peer, colleague, virtual team, partner and mentor, with wording to suit each.
 - **Saves as you type:** no save button, and a half-typed line survives a closed app.
 - **Two themes:** Kanchi (kasavu cream and Kanchipuram silk colours) and Standard (black and white).
 - **Agents:** copies a brief for a Claude Project and opens it. You paste and send.

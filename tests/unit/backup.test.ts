@@ -35,6 +35,10 @@ describe('untrusted data', () => {
     expect(d.agents[0]!.url).toBe(''); expect(d.items[0]).toMatchObject({ aspect: '', step: 4, fields: { 'commit.ok': 'y' }, confidence: 80 });
     expect(d.settings).toHaveLength(1);
   });
+  it('reads a backup from version 1.0', () => {
+    const d = readData({ topics: [{ id: 'a', title: 'Old', origin: 'assigned', assignedBy: 'Asha', credit: 'Joseph' }], items: [{ id: 'c', title: 'x' }], people: [{ id: 'p', name: 'Asha', persona: 'boss' }] });
+    expect(d.topics[0]).toMatchObject({ assignedBy: 'Asha', credit: 'Joseph', assignedById: '', creditIds: [] }); expect(d.items[0]!.partnerChecks).toEqual([false, false, false]);
+  });
   it('never leaves all pleats off', () => {
     const off = Object.fromEntries(['commit', 'meet', 'deploy', 'support', 'redirect', 'prompt', 'template'].map((a) => [a, false]));
     expect(Object.values(readData({ settings: [{ id: 'me', pleats: off }] }).settings[0]!.pleats)).toContain(true);

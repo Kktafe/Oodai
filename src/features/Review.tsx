@@ -1,14 +1,14 @@
 import { patchSettings, useStore } from '../data/store';
 import { today, weekOf } from '../domain/dates';
-import { isOpen, needsBoss, promisesKept, todayList } from '../domain/rules';
+import { isOpen, needsBoss, promisesKept, todayList, workItems, workTopics } from '../domain/rules';
 import { Screen } from '../ui/components';
 import { Icon } from '../ui/icons';
 
 export function Review() {
-  const { data, settings } = useStore(), week = weekOf(today()), done = settings.review.week === week ? settings.review.done : [];
-  const l = todayList(data.items, data.topics), open = data.items.filter(isOpen), owe = open.filter((i) => i.aspect && i.direction === 'i-owe'), they = open.filter((i) => i.aspect && i.direction === 'they-owe');
-  const boss = data.topics.filter(needsBoss), late = owe.filter((i) => i.due && i.due < today()).length, k = promisesKept(data.items);
-  const ready = data.topics.filter((t) => { const its = data.items.filter((i) => i.topicId === t.id); return !t.closedAt && its.length > 0 && !its.some(isOpen); });
+  const { data, settings } = useStore(), items = workItems(data.items, data.topics), topics = workTopics(data.topics), week = weekOf(today()), done = settings.review.week === week ? settings.review.done : [];
+  const l = todayList(data.items, data.topics), open = items.filter(isOpen), owe = open.filter((i) => i.aspect && i.direction === 'i-owe'), they = open.filter((i) => i.aspect && i.direction === 'they-owe');
+  const boss = topics.filter(needsBoss), late = owe.filter((i) => i.due && i.due < today()).length, k = promisesKept(items);
+  const ready = topics.filter((t) => { const its = items.filter((i) => i.topicId === t.id); return !t.closedAt && its.length > 0 && !its.some(isOpen); });
   const steps: [string, string, string][] = [
     ['Sort what you captured', l.unsorted.length ? `${l.unsorted.length} left to sort` : 'Nothing left', 'today'],
     ['Check what others owe me', `${they.length} open`, 'today'],
