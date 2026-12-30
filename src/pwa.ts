@@ -25,7 +25,7 @@ export const install = async (): Promise<void> => { const e = offer; if (!e) ret
 export const applyUpdate = async (): Promise<void> => { await flush(); waiting?.postMessage('activate'); };
 export function usePwa(): { canInstall: boolean; update: boolean } {
   const [, set] = useState(0);
-  useEffect(() => { const f = () => set((n) => n + 1); listeners.add(f); return () => { listeners.delete(f); }; }, []);
+  useEffect(() => { const f = () => set((n) => n + 1); listeners.add(f); f(); return () => { listeners.delete(f); }; }, []);
   return { canInstall: offer !== null, update: waiting !== null };
 }
 export const storageSafe = async (): Promise<boolean> => (await navigator.storage?.persisted?.()) ?? false;

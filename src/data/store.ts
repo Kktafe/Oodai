@@ -141,6 +141,6 @@ export async function eraseAll(): Promise<void> {
 
 export function useStore(): { data: Data; settings: Settings; save: SaveState } {
   const [, set] = useState(0);
-  useEffect(() => { const f = () => set((n) => n + 1); listeners.add(f); return () => { listeners.delete(f); }; }, []);
+  useEffect(() => { const f = () => set((n) => n + 1); listeners.add(f); f(); return () => { listeners.delete(f); }; }, []);
   return { data, settings: getSettings(), save: saveState };
 }

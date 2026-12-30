@@ -80,7 +80,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stopD
 export function useDictation(field: string, value: string, write: (text: string) => void) {
   const [, draw] = useState(0), waiting = useRef<string[]>([]), latest = useRef(write);
   latest.current = write;
-  useEffect(() => { const f = () => draw((n) => n + 1); watchers.add(f); return () => { watchers.delete(f); dropDictation(field); }; }, [field]);
+  useEffect(() => { const f = () => draw((n) => n + 1); watchers.add(f); f(); return () => { watchers.delete(f); dropDictation(field); }; }, [field]);
   const mine = take?.field === field;
   // Filed, cleared or restored meanwhile: what is heard no longer belongs here.
   useEffect(() => { if (!mine) return; const left = drawn(waiting.current, value); if (left) waiting.current = left; else dropDictation(field); }, [value]);

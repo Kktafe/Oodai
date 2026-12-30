@@ -27,7 +27,7 @@ export const onSyncProblem = (f: (text: string) => void): void => { problem = f;
 export const syncState = (): SyncState => state;
 export function useSync(): SyncState {
   const [, draw] = useState(0);
-  useEffect(() => { const f = () => draw((n) => n + 1); watchers.add(f); return () => { watchers.delete(f); }; }, []);
+  useEffect(() => { const f = () => draw((n) => n + 1); watchers.add(f); f(); return () => { watchers.delete(f); }; }, []);
   return state;
 }
 

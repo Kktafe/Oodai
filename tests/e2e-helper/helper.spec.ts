@@ -27,6 +27,7 @@ test('connects with the code, sends a test, and turns off again', async ({ page 
   await page.getByRole('button', { name: 'Turn off' }).click(); await expect(page.getByLabel('Helper code')).toBeVisible();
 });
 test('tells the helper only times and days', async ({ page }) => {
+  await page.clock.install({ time: new Date(new Date().setHours(7, 0, 0, 0)) }); // before the My day pop-up, whatever the hour
   const bodies: string[] = []; page.on('request', (r) => { if (r.url().endsWith('/day')) bodies.push(r.postData() ?? ''); });
   await page.goto('./#/topics'); await page.getByRole('button', { name: 'New topic' }).click(); await page.getByLabel('Title').fill('Secret topic');
   await connect(page); await page.getByLabel('Morning').fill('09:15'); await expect.poll(() => bodies.some((b) => b.includes('09:15'))).toBe(true);
@@ -50,6 +51,7 @@ test('the alert offers two snoozes, and a snooze there also quiets the app', asy
   await expect.poll(async () => Math.round(((await until()) - Date.now()) / 60_000)).toBe(20);
 });
 test('without the helper the app keeps working', async ({ page, context }) => {
+  await page.clock.install({ time: new Date(new Date().setHours(7, 0, 0, 0)) });
   await connect(page); await context.route('http://localhost:8787/**', (r) => r.abort());
   await page.goto('./#/day'); await page.getByRole('button', { name: 'Start the day' }).click(); await expect(page.getByText('Day planned')).toBeVisible();
   await page.goto('./#/settings/day'); await page.getByRole('button', { name: 'Send a test' }).click(); await expect(page.getByRole('alert')).toContainText('The helper did not answer');
