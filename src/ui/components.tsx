@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { label } from '../domain/dates';
 import { aspectOf, aspects, personas } from '../domain/metadata';
 import { newPerson } from '../domain/defaults';
+import { SPEECH } from '../remote/speech-files';
+import { stopDictation, useDictation } from '../speech/dictate';
 import { tipFor, type TipFor } from '../domain/tips';
 import { byPersona, nextDay } from '../domain/rules';
 import type { AspectId, Item, Person, Settings } from '../domain/types';
@@ -78,17 +80,26 @@ export function ItemRow({ item, people, to }: { item: Item; people: Person[]; to
   );
 }
 
+/** A microphone beside a text field. Shown once a speech language has been downloaded. */
+export function Mic({ of, d }: { of: string; d: ReturnType<typeof useDictation> }) {
+  if (!d.lang) return null;
+  const on = d.phase === 'on', name = SPEECH[d.lang].name;
+  return <span class="mic">{d.swap && d.phase === 'off' && <button type="button" aria-label={`Dictate in ${name}. Change language`} onClick={d.swap}>{d.lang === 'en' ? 'EN' : 'த'}</button>}
+    <button type="button" class={on ? 'on' : ''} aria-label={on || d.phase === 'starting' ? 'Stop dictation' : `Dictate ${of}`} disabled={d.busy || d.phase === 'finishing'} onClick={() => (d.phase === 'off' ? d.start() : stopDictation())}><Icon name={on ? 'stop' : 'mic'} size={20} /></button>
+    {d.phase !== 'off' && <small role="status">{on ? 'Listening' : d.phase === 'starting' ? 'Getting ready' : 'Last words'}</small>}</span>;
+}
 /** Text that saves on every keystroke. Grows with its content when `area` is set. */
 export function Field({ id, label: name, value, onInput, area, type = 'text', hint, ...rest }: {
   id: string; label: string; value: string; onInput: (v: string) => void; area?: boolean; type?: 'text' | 'email' | 'date' | 'search' | 'url' | 'password'; hint?: string; placeholder?: string; list?: string; autoComplete?: string; maxLength?: number; inputMode?: 'url' | 'text';
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { const e = ref.current; if (e) { e.style.height = 'auto'; e.style.height = `${e.scrollHeight + 4}px`; } }, [value]);
+  const d = useDictation(id, value, onInput);
   const set = (e: Event) => onInput((e.currentTarget as HTMLInputElement).value);
   const common = { id, value, onInput: set, autoComplete: 'off', 'aria-describedby': hint ? `${id}-hint` : undefined, ...rest };
   return (
-    <div class="field"><label for={id}>{name}</label>
-      {area ? <textarea ref={ref} rows={1} {...common} /> : <input {...({ type, ...common } as JSX.IntrinsicElements['input'])} />}
+    <div class="field"><div class="above"><label for={id}>{name}</label>{area && <Mic of={name} d={d} />}</div>
+      {area ? <textarea ref={ref} rows={1} readOnly={d.phase !== 'off'} {...common} /> : <input {...({ type, ...common } as JSX.IntrinsicElements['input'])} />}
       {hint && <small id={`${id}-hint`}>{hint}</small>}
     </div>
   );

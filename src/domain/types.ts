@@ -60,6 +60,7 @@ export interface Settings extends Rec {
   dayOn: boolean; morning: string; evening: string; hourFrom: number; hourTo: number;
   /** The My day pop-up stays away until this time. */
   snoozeUntil: number;
+  speechLang: 'en' | 'ta';
   tips: boolean; mailOn: boolean;
   captureDraft: string; captureTopicId: string;
 }

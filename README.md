@@ -9,6 +9,7 @@ A private planner for topics, promises and people. It is an installable web app 
 - **My day:** give each hour a focus, close the day in the evening, and replan around leave.
 - **Alerts when closed (optional):** through [your own free helper](docs/HELPER.md), which never sees your topics.
 - **Mail drafts (optional):** Claude writes a draft in your Gmail when you hand over or finish work. You check and send.
+- **Dictation (optional):** speak in English or Tamil. Your voice is turned into text on the phone and never leaves it.
 - **Agents:** copies a brief for a Claude Project and opens it. You paste and send.
 - **Backup:** one file, with an optional password, to a folder you choose.
 
@@ -49,9 +50,10 @@ npm run audit    # known vulnerabilities
 | `src/remote` | The only code that uses the network: the link to the helper |
 | `helper`, `shared` | The optional helper on Cloudflare, and what both sides agree on |
 | `src/styles` | Themes and layout |
+| `src/speech`, `public/speech` | Dictation, and the [tinyasr](https://github.com/dkaraush/tinyasr) engine and models it uses (Apache License 2.0) |
 | `public` | Manifest and icons |
 | `tests/unit`, `tests/e2e` | Fast logic tests, and tests in a real browser |
 | `.github` | Test, security and release workflows, and templates |
 | `docs` | [Architecture](docs/ARCHITECTURE.md), [testing](docs/TESTING.md), [releasing](docs/RELEASING.md), [privacy](docs/PRIVACY.md), [helper](docs/HELPER.md) |
 
-Released under the [MIT License](LICENSE). Changes are in the [changelog](CHANGELOG.md).
+Released under the [MIT License](LICENSE), except `public/speech`, which has [its own notice](public/speech/NOTICE.txt). Changes are in the [changelog](CHANGELOG.md).

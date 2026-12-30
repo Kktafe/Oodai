@@ -30,6 +30,10 @@ The build writes `sw.js` with a list of all files and a version made from their 
 
 `src/remote` is the only folder that may use the network; a lint rule and the page's security policy enforce it. `shared` holds what the app and helper say to each other, and when to ring. In `helper/src`, `index.ts` checks each request, `reminder-clock.ts` is one Durable Object that remembers and wakes itself, and `push.ts` locks and signs messages with Web Crypto. `claude.ts` passes a mail brief to the owner's Claude routine. The timing rules are plain functions, so another server could run them.
 
+## Dictation
+
+`src/speech/dictate.ts` holds the one microphone and the one engine, which runs in a worker. `src/remote/speech-files.ts` downloads the engine and a language from Oodai's own site, checks each file's fingerprint and keeps it in the cache `speech-1`, which app updates leave alone. The engine is freed after two minutes without use. To update it, replace the files in `public/speech`, their fingerprints and `NOTICE.txt`.
+
 ## Limits by design
 
 - Alerts while the app is closed need the owner's own [helper](HELPER.md). Without it, the app has no server at all.

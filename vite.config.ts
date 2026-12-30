@@ -14,11 +14,11 @@ const csp = (): Plugin => ({
   name: 'csp', apply: 'build',
   transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
 });
-/** Writes sw.js after the build, listing every file, so the app opens with no network. */
+/** Writes sw.js after the build, listing every file except the large speech files, which are an optional download, so the app opens with no network. */
 const offline = (dist = 'dist'): Plugin => ({
   name: 'offline', apply: 'build', configResolved(c) { dist = c.build.outDir; },
   closeBundle() {
-    const files = (readdirSync(dist, { recursive: true, withFileTypes: true })).filter((f) => f.isFile() && f.name !== 'sw.js' && !f.name.endsWith('.map')).map((f) => relative(dist, join(f.parentPath, f.name)).replaceAll('\\', '/')).sort();
+    const files = (readdirSync(dist, { recursive: true, withFileTypes: true })).filter((f) => f.isFile() && f.name !== 'sw.js' && !f.name.endsWith('.map') && !/\.(bin|wasm|txt)$/.test(f.name)).map((f) => relative(dist, join(f.parentPath, f.name)).replaceAll('\\', '/')).sort();
     const src = readFileSync('sw.template.js', 'utf8'), hash = createHash('sha256').update(src);
     for (const f of files) hash.update(f).update(readFileSync(join(dist, f)));
     const list = files.map((f) => (f === 'index.html' ? './' : `./${f}`));

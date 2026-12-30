@@ -21,7 +21,7 @@ export const newDay = (id: string, p: Partial<DayPlan> = {}): DayPlan => ({ id, 
 export const defaultSettings = (): Settings => ({
   id: 'me', updatedAt: 0, theme: 'kanchi', pleats: Object.fromEntries(ASPECTS.map((a) => [a, true])) as Record<AspectId, boolean>,
   profileName: '', profileRole: '', lift: 0, autoBackup: false, lastBackupAt: null, review: { week: '', done: [] },
-  dayOn: true, morning: '08:10', evening: '17:40', hourFrom: 8, hourTo: 20, snoozeUntil: 0, tips: true, mailOn: false,
+  dayOn: true, morning: '08:10', evening: '17:40', hourFrom: 8, hourTo: 20, snoozeUntil: 0, speechLang: 'en', tips: true, mailOn: false,
   captureDraft: '', captureTopicId: '',
 });
 /** What a new phone starts with. Fixed ids keep a restore from doubling them. */

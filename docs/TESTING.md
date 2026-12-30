@@ -9,6 +9,7 @@
 | Accessibility (WCAG 2.2 AA rules), 44 px targets, no sideways scroll, at 360, 407 and 1280 px in both themes | `npm run e2e` | CI |
 | Helper: timing, message locking against RFC 8291, hostile requests, in Cloudflare's own engine | `npm run check` in `helper` | Helper |
 | App and helper together: connect, alert, snooze, helper unreachable | `npm run e2e:helper` | CI |
+| Dictation: a real recording from microphone to saved text, offline | `npm run e2e` | CI |
 | Known vulnerabilities and package signatures | `npm run audit` | Security |
 | Code scan (CodeQL) of the app and the workflows | GitHub only | Security |
 
@@ -25,4 +26,5 @@ Automatic tests use desktop Chromium with a phone-sized screen. These need a rea
 - Share a follow-up to a chat app.
 - Hand a brief to an agent and see the project open.
 - With the helper: **Send a test**, close the app, and wait for an alert at a time set a few minutes ahead. Try both snoozes.
+- Dictate two sentences in English and in Tamil. Check that text keeps up with your voice.
 - Set the thumb height and reach every pleat with one hand.

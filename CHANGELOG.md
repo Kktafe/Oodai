@@ -2,6 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.5.0
+
+- Dictation in English and Tamil. Download a language in Settings → Dictation, then tap the microphone above a text box
+- Your voice is turned into text on the phone, also offline. Nothing is recorded or sent. The download is optional, about 36 MB for English and 43 MB for Tamil
+
 ## 1.4.0
 
 - Mail drafts: when you give work to somebody or finish it, a draft can wait in your Gmail, written by your own Claude account. You check and send it. Off until you switch it on

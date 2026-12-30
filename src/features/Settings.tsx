@@ -12,6 +12,8 @@ import { waitingMails } from '../domain/mail';
 import { aspects } from '../domain/metadata';
 import type { Agent, Data, ThemeId } from '../domain/types';
 import { install, isInstalled, protectStorage, storageSafe, usePwa } from '../pwa';
+import { dropSpeech, getSpeech, savedSpeech, SPEECH, type Speech } from '../remote/speech-files';
+import { refreshSpeech } from '../speech/dictate';
 import { connect, disconnect, helperReady, isConnected, sendTest } from '../remote/helper';
 import { Badge, Confirm, Empty, Field, Pick, Screen, Select, Switch, toast } from '../ui/components';
 import { Mails } from './Mails';
@@ -25,6 +27,7 @@ const Page = ({ title, sub, children, foot }: { title: string; sub: string; chil
 export function SettingsPage({ id }: { id: string }) {
   if (id === 'profile') return <Profile />;
   if (id === 'appearance') return <Appearance />;
+  if (id === 'speech') return <Dictation />;
   if (id === 'mail') return <Mails />;
   if (id === 'day') return <DaySettings />;
   if (id === 'pleats') return <Pleats />;
@@ -43,6 +46,7 @@ function Home() {
     ['day', 'today', 'My day', s.dayOn ? `Pop-up at ${s.morning} and ${s.evening}` : 'Pop-up is off'],
     ['pleats', 'template', 'Pleats', `${on} of ${aspects.length} on`],
     ['agents', 'agent', 'Agents', agents.map((a) => a.name || 'No name').join(', ') || 'None on'],
+    ['speech', 'mic', 'Dictation', 'Speak instead of typing, in English or Tamil'],
     ['mail', 'prompt', 'Mail drafts', s.mailOn ? `${waitingMails(data).length} waiting` : 'Off'],
     ['backup', 'redirect', 'Backup and restore', s.lastBackupAt ? `Last backup ${stamp(s.lastBackupAt)}` : 'No backup yet'],
     ['privacy', 'commit', 'Storage and privacy', 'Protect or erase what is on this phone'],
@@ -67,6 +71,23 @@ function Appearance() {
     <div class="field"><span class="lab">Theme</span><Pick<ThemeId> label="Theme" value={s.theme} onPick={(theme) => patchSettings({ theme })} options={[['kanchi', 'Kanchi silk'], ['standard', 'Standard']]} /></div>
     <p class="lab">{s.theme === 'kanchi' ? 'Kasavu cream with Kanchipuram silk colours and a temple border.' : 'Black and white, with no decoration.'}</p>
     <div class="field"><label for="lift">Raise the bottom controls: {s.lift} px</label><input id="lift" type="range" min="0" max="80" step="4" value={s.lift} onInput={(e) => patchSettings({ lift: Number(e.currentTarget.value) })} /><small>Move it until + sits under your thumb without stretching.</small></div></Page>;
+}
+function Dictation() {
+  const [have, setHave] = useState<Speech[] | null>(null), [busy, setBusy] = useState<{ l: Speech; part: number } | null>(null), [error, setError] = useState('');
+  const look = () => savedSpeech().then(setHave, () => setHave([]));
+  useEffect(() => { void look(); }, []);
+  const get = (l: Speech) => { setError(''); setBusy({ l, part: 0 }); getSpeech(l, (part) => setBusy({ l, part })).then(refreshSpeech).then(() => { patchSettings({ speechLang: l }); toast(`${SPEECH[l].name} is ready`); }, (e: unknown) => setError(why(e))).finally(() => { setBusy(null); void look(); }); };
+  const drop = (l: Speech) => void dropSpeech(l).then(look).then(refreshSpeech);
+  return <Page title="Dictation" sub="Speak instead of typing">
+    <p class="note">Your voice is turned into text on this device. No sound or text is sent anywhere, and no recording is kept. It works offline after the download.</p>
+    {(['en', 'ta'] as const).map((l) => <article key={l} class="card stack"><h2>{SPEECH[l].name}</h2>
+      {l === 'ta' && <p class="lab">Tamil is less exact than English. In its makers’ tests about 1 word in 4 was wrong, often by one letter, so read it through.</p>}
+      {busy?.l === l ? <><progress max={1} value={busy.part} aria-label={`Downloading ${SPEECH[l].name}`} /><p class="lab" role="status">{Math.round(busy.part * 100)}%. Keep this page open.</p></>
+        : have?.includes(l) ? <button class="btn ghost" type="button" disabled={!!busy} onClick={() => drop(l)}>Remove from this device</button>
+        : <button class="btn" type="button" disabled={!!busy || !have} onClick={() => get(l)}>Download, about {SPEECH[l].size} MB</button>}</article>)}
+    {error && <p class="note bad" role="alert">{error}</p>}
+    <p class="lab">Then tap the microphone above a text box, and tap again to stop. With both languages, the small button beside it switches. Use Wi-Fi for the download.</p>
+    <a class="link" href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener noreferrer">Speech recognition by tinyasr, Apache License 2.0</a></Page>;
 }
 /** Shown only when the owner has set up a helper. */
 function Alerts() {
@@ -167,6 +188,6 @@ function Privacy() {
     <p>{HELPER ? 'Your topics, people and notes stay on this device. There is no account and no tracking. If you turn on alerts, your own helper is told your reminder times, your time zone and which days are planned or closed, and nothing else. If you turn on mail drafts, the facts shown there go through your helper to your Claude account. The browser blocks every other site.' : 'The app sends nothing. It has no account, no tracking and no server, and the browser blocks it from contacting other sites.'} Text leaves the phone only when you copy, share, back up or open an agent.</p>
     <p>Clearing Chrome’s site data or uninstalling may delete everything here. Your backup file is the only other copy.</p>
     <button class="link bad" type="button" onClick={() => setAsk(true)}><Icon name="bin" />Erase everything</button>
-    {ask && <Confirm title="Erase everything?" text="All topics, people, agents, settings and the restore copy go from this phone. Backup files you saved stay where they are." yes="Erase" onNo={() => setAsk(false)} onYes={() => { setAsk(false); void disconnect().then(eraseAll).then(() => { toast('Everything was erased'); go('today', true); }); }} />}
+    {ask && <Confirm title="Erase everything?" text="All topics, people, agents, settings and the restore copy go from this phone. Backup files you saved stay where they are." yes="Erase" onNo={() => setAsk(false)} onYes={() => { setAsk(false); void disconnect().then(() => dropSpeech().then(refreshSpeech).catch(() => undefined)).then(eraseAll).then(() => { toast('Everything was erased'); go('today', true); }); }} />}
   </Page>;
 }

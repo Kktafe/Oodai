@@ -1,0 +1,7 @@
+Speech recognition in this folder comes from tinyasr, https://github.com/dkaraush/tinyasr, commit c2e03f2,
+under the Apache License 2.0 (LICENSE.txt). The files are unchanged, only renamed:
+  engine.wasm = web/tinyasr.wasm, engine-fast.wasm = web/tinyasr-relaxed.wasm
+  en.bin = models/en-es-it-pt.tzf.gz, ta.bin = models/ta-te-kn-ml.tzf.gz, voice.bin = models/silero_vad.onnx.gz
+The models were trained mainly on YODAS v3 (ESPnet), https://huggingface.co/datasets/espnet/yodas3, CC BY 3.0.
+voice.bin is Silero VAD, https://github.com/snakers4/silero-vad, Copyright (c) Silero Team, under the MIT License.
+mic.js is part of Oodai; its way of resampling follows tinyasr's demo page.

@@ -111,3 +111,7 @@ textarea { display: block; resize: none; overflow: hidden; } input[type=range] {
 .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; } .four button { min-height: 46px; padding: 2px; border-radius: 10px; border: 1.5px solid var(--trim); background: var(--card); font-size: 13px; font-weight: 600; }
 .bar.end { align-items: flex-end; } .bar.end .btn { flex: 0 0 96px; }
 .facts { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 "Segoe UI", sans-serif; margin: 8px 0; }
+
+/* ---- Dictation ---- */
+.above { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; } .mic { display: flex; align-items: center; gap: 6px; order: 1; } .mic small { order: -1; font-weight: 700; color: var(--bad); }
+.mic button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--trim); background: var(--card); font-size: 14px; font-weight: 700; } .mic button.on { background: var(--bad); border-color: var(--bad); color: #fff; } progress { width: 100%; height: 14px; accent-color: var(--main); }

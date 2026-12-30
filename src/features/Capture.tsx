@@ -3,7 +3,8 @@ import { newItem } from '../domain/defaults';
 import { aspectOf } from '../domain/metadata';
 import { isPersonal } from '../domain/rules';
 import type { AspectId } from '../domain/types';
-import { activeAspects, SaveNote, Select, toast } from '../ui/components';
+import { useDictation } from '../speech/dictate';
+import { activeAspects, Mic, SaveNote, Select, toast } from '../ui/components';
 import { Fan } from '../ui/Fan';
 import { Icon } from '../ui/icons';
 import { go } from '../ui/router';
@@ -11,6 +12,7 @@ import { useEffect, useRef } from 'preact/hooks';
 
 export function Capture() {
   const { data, settings } = useStore(), text = settings.captureDraft, ref = useRef<HTMLTextAreaElement>(null);
+  const write = (captureDraft: string) => patchSettings({ captureDraft }), d = useDictation('capture-text', text, write);
   const topics = data.topics.filter((t) => t.closedAt === null), topicId = topics.some((t) => t.id === settings.captureTopicId) ? settings.captureTopicId : '';
   useEffect(() => { document.title = 'Capture · Oodai'; const e = ref.current; e?.focus(); e?.setSelectionRange(e.value.length, e.value.length); }, []);
   const file = (aspect: AspectId | '') => {
@@ -25,8 +27,8 @@ export function Capture() {
     <main class="capture">
       <div class="top">
         <h1>Type it, then pick a pleat</h1>
-        <div class="field"><label for="capture-text">What just came up?</label>
-          <textarea id="capture-text" ref={ref} value={text} onInput={(e) => patchSettings({ captureDraft: e.currentTarget.value })} /></div>
+        <div class="field"><div class="above"><label for="capture-text">What just came up?</label><Mic of="what just came up" d={d} /></div>
+          <textarea id="capture-text" ref={ref} value={text} readOnly={d.phase !== 'off'} onInput={(e) => write(e.currentTarget.value)} /></div>
         <p class="lab"><SaveNote /> as you type. Closing the app keeps this draft.</p>
         {topics.length > 0 && <Select id="capture-topic" label="Topic" value={topicId} onChange={(v) => patchSettings({ captureTopicId: v })} options={[['', 'No topic yet'], ...topics.map((t): [string, string] => [t.id, `${t.title || 'Untitled'}${isPersonal(t) ? ' (personal)' : ''}`])]} />}
         {text.trim() && <div class="bar"><button class="link" type="button" onClick={() => file('')}>Keep, sort later</button><button class="link" type="button" onClick={clear}>Clear</button></div>}

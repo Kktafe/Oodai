@@ -52,7 +52,7 @@ const readers: { [K in TableName]: (r: Raw) => Omit<Tables[K], 'id' | 'updatedAt
     return {
       theme: one(r.theme, ['kanchi', 'standard'] as const, 'kanchi'), pleats: ASPECTS.some((a) => pleats[a]) ? pleats : d.pleats,
       profileName: str(r.profileName, 200), profileRole: str(r.profileRole, 200), lift: num(r.lift, 0, 80, 0), autoBackup: bool(r.autoBackup),
-      lastBackupAt: timeOrNull(r.lastBackupAt), dayOn: bool(r.dayOn, true), morning: clock(r.morning, d.morning), evening: clock(r.evening, d.evening), hourFrom: Math.trunc(num(r.hourFrom, 0, 12, 8)), hourTo: Math.trunc(num(r.hourTo, 13, 23, 20)), snoozeUntil: time(r.snoozeUntil), tips: bool(r.tips, true), mailOn: bool(r.mailOn, false),
+      lastBackupAt: timeOrNull(r.lastBackupAt), dayOn: bool(r.dayOn, true), morning: clock(r.morning, d.morning), evening: clock(r.evening, d.evening), hourFrom: Math.trunc(num(r.hourFrom, 0, 12, 8)), hourTo: Math.trunc(num(r.hourTo, 13, 23, 20)), snoozeUntil: time(r.snoozeUntil), speechLang: one(r.speechLang, ['en', 'ta'] as const, 'en'), tips: bool(r.tips, true), mailOn: bool(r.mailOn, false),
       captureDraft: str(r.captureDraft), captureTopicId: id(r.captureTopicId),
       review: { week: day(w.week), done: arr(w.done).filter((n): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 7).slice(0, 7) },
     };

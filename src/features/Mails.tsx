@@ -18,7 +18,8 @@ export function Mails() {
       <div class="stack narrow">
         <Switch id="mail-on" label="Prepare mail drafts" note="When you give work to somebody or finish it. For progress, tap Draft a mail on the item." on={s.mailOn} onChange={(mailOn) => patchSettings({ mailOn })} />
         <p class="note">What each card shows goes to your Claude account, with the person’s name and mail address. Never personal topics, your mentor, or notes about people. Check that your company allows this for work mail.</p>
-        {s.mailOn && !auto && <p class="lab">Your helper is not connected, so drafts wait here until you copy them. <a href="#/settings/day">Connect it in My day</a></p>}
+        {s.mailOn && !auto && <p class="lab">Your helper is not connected, so drafts wait here until you copy them.</p>}
+        {s.mailOn && !auto && <a class="link" href="#/settings/day">Connect it in My day</a>}
         {error && <p class="note bad" role="alert">{error}</p>}
         {s.mailOn && <section class="stack"><h2>Waiting</h2>
           {auto && ready.length > 0 && <p class="lab">These go by themselves about five minutes after your last change, while Oodai is open.</p>}
