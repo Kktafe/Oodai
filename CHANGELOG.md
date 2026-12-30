@@ -2,6 +2,16 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.7.0
+
+- Every topic shows its completion %. Plain tasks, commits, meets, deploys and all other pleats count, each the same
+- Add tasks right inside a topic, one after another, or paste a list. They need no pleat and no form
+- Tick anything off in the topic's list, or tick again to reopen it. The message shows the new %, with Undo
+- Choosing the last status of an item, such as Kept or Accepted, now finishes it
+- At 100% the topic asks whether its closing words are true, and offers to close
+- Fixed: plain tasks were left out when a topic was saved as a template
+- If you sync, update all your devices. A device with an older version waits until it is updated
+
 ## 1.6.0
 
 - Sync devices: keep phone and laptop the same through your own private GitHub repository. Everything is locked with your password before it leaves the device. Off until you turn it on in Settings

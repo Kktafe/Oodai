@@ -15,6 +15,12 @@ features → ui → domain
 2. After 300 ms, or when the app is hidden, the change goes to IndexedDB and leaves the journal.
 3. On start, whatever is left in the journal is replayed. A failed write is tried again every 3 seconds and the header says so.
 
+## Topic progress
+
+A topic is finished through its entries, so this is the app's main rule. `progressOf` in `rules.ts` counts finished entries out of all, whatever their kind, each the same. The result is never stored. Every way of finishing goes through `src/features/finish.ts`; use it for any new one. `tests/e2e/progress.spec.ts` guards the rule.
+
+An item with no pleat is a plain task when it is in a topic, and a loose capture still to be sorted when it is not.
+
 ## Adding things
 
 - **A field on a pleat:** add it to `src/domain/metadata.json`. Keys look like `commit.my-field`, must be unique, and must never be renamed, since saved text hangs on them.

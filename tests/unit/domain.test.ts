@@ -130,7 +130,7 @@ describe('copying a topic', () => {
     expect(c.topic).toMatchObject({ due: '', bossKnowsAt: null, closedAt: null }); expect(c.items[1]).toMatchObject({ due: '', step: 0, doneAt: null, agentResult: '', promptAt: '', prompts: 0, partnerChecks: [false, false, false] });
     expect(c.topic.id).not.toBe(t.id); expect(c.items[1]!.id).not.toBe(a.id); expect(c.items[1]!.fields).not.toBe(a.fields);
   });
-  it('turns sorted items into template steps in order', () => { expect(stepsOf([a, newItem({ title: 'raw' }), b])).toEqual([{ aspect: 'meet', title: 'Zero' }, { aspect: 'deploy', title: 'One' }]); });
+  it('turns everything in a topic into template steps, in order', () => { expect(stepsOf([a, newItem({ title: 'raw' }), b])).toEqual([{ aspect: 'meet', title: 'Zero' }, { aspect: 'deploy', title: 'One' }, { aspect: '', title: 'raw' }]); });
 });
 describe('names typed in version 1.0', () => {
   const d = (credit: string, by: string) => ({ ...starter(), people: [newPerson({ id: 'p1', name: 'Asha' }), newPerson({ id: 'p2', name: 'Ravi' }), newPerson({ id: 'p3', name: 'ravi ' })], topics: [newTopic({ credit, assignedBy: by })] });

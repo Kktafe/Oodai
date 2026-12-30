@@ -1,6 +1,6 @@
 import { addDays, dayOf, isWeekend, shortDay, momentOf, today } from './dates';
 import { newDay } from './defaults';
-import { isOpen, isPersonal, nextDay, workItems } from './rules';
+import { isOpen, isSorted, isPersonal, nextDay, workItems } from './rules';
 import type { Block, Data, DayKind, DayPlan, Item, Person, Settings, Topic } from './types';
 
 export const planOf = (days: DayPlan[], day: string): DayPlan => days.find((d) => d.id === day) ?? newDay(day, { updatedAt: 0 });
@@ -26,7 +26,7 @@ export function setBlock(blocks: Block[], hour: number, to: Omit<Block, 'hour'> 
 export function unplaced(d: Data, day: string): Item[] {
   const closed = new Set(d.topics.filter((t) => t.closedAt !== null).map((t) => t.id)), blocks = planOf(d.days, day).blocks;
   const has = (i: Item) => blocks.some((b) => (b.kind === 'item' ? b.ref === i.id : b.ref === i.topicId));
-  return workItems(d.items, d.topics).filter((i) => isOpen(i) && i.aspect && !closed.has(i.topicId) && nextDay(i) !== '' && nextDay(i) <= day && !has(i)).sort((a, b) => nextDay(a).localeCompare(nextDay(b)));
+  return workItems(d.items, d.topics).filter((i) => isOpen(i) && isSorted(i) && !closed.has(i.topicId) && nextDay(i) !== '' && nextDay(i) <= day && !has(i)).sort((a, b) => nextDay(a).localeCompare(nextDay(b)));
 }
 /** Free working hours, from `after` onwards. */
 export function freeHours(d: Data, s: Settings, day: string, after = 0): number[] {
@@ -51,7 +51,7 @@ export const doneOn = (items: Item[], day: string): Item[] => items.filter((i) =
 /** What I still owe today or from earlier. Each needs a decision before the day is closed. */
 export const leftOver = (d: Data, day: string): Item[] => {
   const closed = new Set(d.topics.filter((t) => t.closedAt !== null).map((t) => t.id));
-  return workItems(d.items, d.topics).filter((i) => isOpen(i) && i.aspect && !closed.has(i.topicId) && nextDay(i) !== '' && nextDay(i) <= day).sort((a, b) => nextDay(a).localeCompare(nextDay(b)));
+  return workItems(d.items, d.topics).filter((i) => isOpen(i) && isSorted(i) && !closed.has(i.topicId) && nextDay(i) !== '' && nextDay(i) <= day).sort((a, b) => nextDay(a).localeCompare(nextDay(b)));
 };
 /** Moves whichever date brought the item here. */
 export const moveTo = (i: Item, from: string, to: string): Partial<Item> => ({ ...(i.due && i.due <= from ? { due: to } : {}), ...(i.promptAt && i.promptAt <= from ? { promptAt: to } : {}) });
@@ -78,7 +78,7 @@ export function affectedBy(d: Data, day: string, from = today()): Affected[] {
   const next = workdayAfter(d.days, day), prev = workdayBefore(d.days, day), time = prev >= from, half = kind === 'am' || kind === 'pm';
   const closed = new Set(d.topics.filter((t) => t.closedAt !== null).map((t) => t.id)), out: Affected[] = [];
   for (const item of workItems(d.items, d.topics)) {
-    if (!isOpen(item) || !item.aspect || closed.has(item.topicId)) continue;
+    if (!isOpen(item) || !isSorted(item) || closed.has(item.topicId)) continue;
     const mine = item.direction === 'i-owe', add = (why: string, suggest: Fix, fixes: Fix[]) => out.push({ item, why, suggest, fixes: fixes.filter((f) => f !== 'before' || time) });
     if (item.due === day && item.aspect === 'meet') add('Meeting while you are away', half ? 'keep' : 'move', ['move', 'hand', 'keep']);
     else if (item.due === day && mine) add('You owe this on that day', half ? 'keep' : time ? 'before' : 'move', ['before', 'move', 'hand', 'keep']);

@@ -6,7 +6,7 @@ import { newPerson } from '../domain/defaults';
 import { SPEECH } from '../remote/speech-files';
 import { stopDictation, useDictation } from '../speech/dictate';
 import { tipFor, type TipFor } from '../domain/tips';
-import { byPersona, nextDay } from '../domain/rules';
+import { byPersona, nextDay, type Progress } from '../domain/rules';
 import type { AspectId, Item, Person, Settings } from '../domain/types';
 import { patch, put, useStore } from '../data/store';
 import { Icon, type IconName } from './icons';
@@ -68,17 +68,21 @@ export const Badge = ({ a, size = 42 }: { a: AspectId | ''; size?: number }) => 
   <span class="badge" data-tone={a || 'main'} style={{ width: `${size}px`, height: `${size}px` }}><Icon name={a || 'topics'} size={size / 2} /></span>
 );
 
-export function ItemRow({ item, people, to }: { item: Item; people: Person[]; to?: string }) {
+export function ItemRow({ item, people, to, onTick }: { item: Item; people: Person[]; to?: string; onTick?: () => void }) {
   const who = people.find((p) => p.id === item.personId)?.name, day = nextDay(item), text = label(day);
-  const parts = [item.aspect ? aspectOf(item.aspect).name : 'Not sorted yet', who, item.aspect && item.doneAt === null ? aspectOf(item.aspect).flow[item.step] : item.doneAt ? 'Done' : ''];
-  return (
-    <a class={`row ${item.doneAt ? 'done' : ''}`} href={to ?? `#/item/${item.id}`}>
-      <Badge a={item.aspect} />
+  const parts = [item.aspect ? aspectOf(item.aspect).name : item.topicId ? 'Task' : 'Not sorted yet', who, item.aspect && item.doneAt === null ? aspectOf(item.aspect).flow[item.step] : item.doneAt ? 'Done' : ''];
+  const cls = `row ${item.doneAt ? 'done' : ''}`, tick = onTick && <button class="tick" type="button" aria-pressed={item.doneAt !== null} aria-label={`Done: ${item.title || 'Untitled'}`} onClick={onTick}><span class="box">{item.doneAt !== null && <Icon name="check" size={18} />}</span></button>;
+  const link = (
+    <a class={tick ? 'grow open' : cls} href={to ?? `#/item/${item.id}`}>
+      {!tick && <Badge a={item.aspect} />}
       <span class="grow"><strong>{item.title || 'Untitled'}</strong><small>{parts.filter(Boolean).join(' · ')}</small></span>
       {!item.doneAt && text && <span class={`due ${text === 'Today' || text.endsWith('late') ? 'hot' : ''}`}>{text}</span>}
     </a>
   );
+  return tick ? <div class={cls}>{tick}{link}</div> : link;
 }
+/** How far a topic is, as a bar and in words. */
+export const ProgressBar = ({ p, big }: { p: Progress; big?: boolean }) => <span class={`far ${big ? 'big' : ''}`}><progress max={100} value={p.percent} aria-label={`${p.percent}% complete`} /><span><strong>{p.percent}%</strong> {big ? 'complete, ' : ''}{p.done} of {p.total} done</span></span>;
 
 /** A microphone beside a text field. Shown once a speech language has been downloaded. */
 export function Mic({ of, d }: { of: string; d: ReturnType<typeof useDictation> }) {
@@ -90,7 +94,7 @@ export function Mic({ of, d }: { of: string; d: ReturnType<typeof useDictation> 
 }
 /** Text that saves on every keystroke. Grows with its content when `area` is set. */
 export function Field({ id, label: name, value, onInput, area, type = 'text', hint, ...rest }: {
-  id: string; label: string; value: string; onInput: (v: string) => void; area?: boolean; type?: 'text' | 'email' | 'date' | 'search' | 'url' | 'password'; hint?: string; placeholder?: string; list?: string; autoComplete?: string; maxLength?: number; inputMode?: 'url' | 'text';
+  id: string; label: string; value: string; onInput: (v: string) => void; area?: boolean; type?: 'text' | 'email' | 'date' | 'search' | 'url' | 'password'; hint?: string; placeholder?: string; list?: string; autoComplete?: string; maxLength?: number; inputMode?: 'url' | 'text'; enterKeyHint?: 'enter' | 'done' | 'send';
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { const e = ref.current; if (e) { e.style.height = 'auto'; e.style.height = `${e.scrollHeight + 4}px`; } }, [value]);

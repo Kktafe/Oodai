@@ -20,7 +20,7 @@ export interface Topic extends Rec {
 }
 export interface Item extends Rec {
   title: string; topicId: string;
-  /** Empty means captured but not sorted yet. */
+  /** Empty means a plain task if it is in a topic, and otherwise captured but not sorted yet. */
   aspect: AspectId | '';
   personId: string; due: string; confidence: number; direction: 'i-owe' | 'they-owe';
   /** Index into the aspect's status steps. */
@@ -34,7 +34,8 @@ export interface Item extends Rec {
 }
 export interface Person extends Rec { name: string; persona: PersonaId; email: string; note: string; timeZone: string }
 export interface Agent extends Rec { name: string; purpose: string; url: string; enabled: boolean }
-export interface TemplateStep { aspect: AspectId; title: string }
+/** An empty aspect is a plain task. */
+export interface TemplateStep { aspect: AspectId | ''; title: string }
 export interface Template extends Rec { name: string; when: string; steps: TemplateStep[]; uses: number }
 export interface MentorNote extends Rec { text: string; checks: boolean[]; sharedAt: number | null; learned: string; createdAt: number }
 export const MAIL_KINDS = ['assigned', 'progress', 'closed'] as const;
@@ -62,6 +63,8 @@ export interface Settings extends Rec {
   snoozeUntil: number;
   speechLang: 'en' | 'ta';
   tips: boolean; mailOn: boolean;
+  /** Half-typed tasks, by topic. */
+  taskDrafts: Record<string, string>;
   captureDraft: string; captureTopicId: string;
 }
 export interface Tables {

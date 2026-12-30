@@ -115,3 +115,10 @@ textarea { display: block; resize: none; overflow: hidden; } input[type=range] {
 /* ---- Dictation ---- */
 .above { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; } .mic { display: flex; align-items: center; gap: 6px; order: 1; } .mic small { order: -1; font-weight: 700; color: var(--bad); }
 .mic button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--trim); background: var(--card); font-size: 14px; font-weight: 700; } .mic button.on { background: var(--bad); border-color: var(--bad); color: #fff; } progress { width: 100%; height: 14px; accent-color: var(--main); }
+
+/* ---- Topic progress ---- */
+.far { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--mute); margin: 4px 0; } .far progress { flex: 1; min-width: 60px; } .far > span { white-space: nowrap; } .far strong { color: var(--ink); }
+.far.big { display: grid; gap: 6px; font-size: 15px; } .far.big strong { font-size: 24px; } .card .far + small { margin-bottom: 8px; }
+.adder { display: flex; align-items: flex-end; gap: 10px; } .adder .btn { flex: none; width: auto; } .adder textarea { max-height: 30vh; overflow-y: auto; }
+.row .tick { flex: none; width: 44px; height: 44px; margin: 0 -6px 0 -8px; display: grid; place-items: center; border: 0; background: none; color: var(--good); } .tick .box { width: 26px; height: 26px; display: grid; place-items: center; border: 2px solid var(--mute); border-radius: 50%; } .tick[aria-pressed=true] .box { background: var(--good-bg); border-color: var(--good); }
+.row .open { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--ink); text-decoration: none; } .col > h3 small { color: inherit; }

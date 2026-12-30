@@ -21,7 +21,7 @@ export function Capture() {
     dropDictation('capture-text');
     const item = put('items', newItem({ title, aspect, topicId }));
     patchSettings({ captureDraft: '' });
-    toast(aspect ? `Filed as ${aspectOf(aspect).name}` : 'Kept to sort later', 'Open', () => go(`item/${item.id}`), aspect || undefined);
+    toast(aspect ? `Filed as ${aspectOf(aspect).name}` : topicId ? 'Added to the topic as a task' : 'Kept to sort later', 'Open', () => go(`item/${item.id}`), aspect || undefined);
   };
   const clear = () => { const old = text; patchSettings({ captureDraft: '' }); toast('Draft cleared', 'Undo', () => patchSettings({ captureDraft: old })); };
   return (
@@ -32,7 +32,7 @@ export function Capture() {
           <textarea id="capture-text" ref={ref} value={text} readOnly={d.phase !== 'off'} onInput={(e) => write(e.currentTarget.value)} /></div>
         <p class="lab"><SaveNote /> as you type. Closing the app keeps this draft.</p>
         {topics.length > 0 && <Select id="capture-topic" label="Topic" value={topicId} onChange={(v) => patchSettings({ captureTopicId: v })} options={[['', 'No topic yet'], ...topics.map((t): [string, string] => [t.id, `${t.title || 'Untitled'}${isPersonal(t) ? ' (personal)' : ''}`])]} />}
-        {text.trim() && <div class="bar"><button class="link" type="button" onClick={() => file('')}>Keep, sort later</button><button class="link" type="button" onClick={clear}>Clear</button></div>}
+        {text.trim() && <div class="bar"><button class="link" type="button" onClick={() => file('')}>{topicId ? 'Add as a plain task' : 'Keep, sort later'}</button><button class="link" type="button" onClick={clear}>Clear</button></div>}
       </div>
       <div class="fanbox">
         <Fan list={activeAspects(settings)} onPick={file} />

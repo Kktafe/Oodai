@@ -5,9 +5,9 @@ import { isDay, label, longDay, today } from '../domain/dates';
 import { newDay } from '../domain/defaults';
 import { affectedBy, doneOn, fillDay, focusOf, freeHours, hoursOf, KIND_NAME, kindOf, leftOver, moveTo, onLeave, planOf, setBlock, unplaced, workdayAfter } from '../domain/day';
 import { aspectOf } from '../domain/metadata';
-import { doneChanges, isOpen, isPersonal, workItems } from '../domain/rules';
+import { isOpen, isPersonal, workItems } from '../domain/rules';
 import type { Block, Data, DayKind, DayPlan, Item } from '../domain/types';
-import { queueMail } from '../remote/mail';
+import { finish } from './finish';
 import { Badge, Confirm, Empty, ItemRow, Pick, Screen, Select, Tip, toast } from '../ui/components';
 import { Icon } from '../ui/icons';
 import { go } from '../ui/router';
@@ -93,7 +93,7 @@ function Close({ day, tabs }: { day: string; tabs: ComponentChildren }) {
           <div class="four"><button type="button" onClick={() => act(i, `Moved to ${label(next)}`, moveTo(i, day, next))}>{label(next)}</button>
             <button type="button" onClick={() => { act(i, 'Now a Redirect. Choose who takes it.', { aspect: 'redirect', step: 0, direction: 'they-owe', ...moveTo(i, day, next) }); go(`item/${i.id}`); }}>Hand over</button>
             <button type="button" onClick={() => { remove('items', i.id); toast('Dropped', 'Undo', () => put('items', i), 'remove'); }}>Drop</button>
-            <button type="button" onClick={() => { patch('items', i.id, doneChanges(i)); queueMail(i.id, 'closed'); toast('Done', 'Undo', () => put('items', i), 'done'); }}>Done</button></div></article>)}</section>
+            <button type="button" onClick={() => { finish(i); }}>Done</button></div></article>)}</section>
       <section class="stack narrow"><h2>{longDay(next)} starts with</h2>
         <div class="hour"><span class="time">{clockLabel(first)}</span><div class="grow"><HourPick id="next-first" name={`First focus on ${longDay(next)}`} day={next} value={nextPlan.blocks.find((b) => b.hour === first)} onPick={(to) => setDay(next, { blocks: setBlock(planOf(getData().days, next).blocks, first, to) })} /></div></div></section>
       {ask && <Confirm title="Close with open decisions?" text={`${left.length} ${left.length === 1 ? 'item stays' : 'items stay'} late and will be waiting in the morning.`} yes="Close anyway" onYes={close} onNo={() => setAsk(false)} />}

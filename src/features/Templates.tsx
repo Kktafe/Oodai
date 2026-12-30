@@ -33,7 +33,7 @@ export function TemplatePage({ id }: { id: string }) {
         <Field id="tp-name" label="Name" value={t.name} onInput={(name) => set({ name })} />
         <Field id="tp-when" label="When to use it" area value={t.when} onInput={(when) => set({ when })} />
         <ol class="stack plain">{t.steps.map((s, n) => <li key={n} class="card stack"><Field id={`s-${n}`} label={`Step ${n + 1}`} area value={s.title} onInput={(title) => step(n, { title })} />
-          <div class="bar"><div class="grow"><Select id={`a-${n}`} label="Pleat" value={s.aspect} onChange={(v) => step(n, { aspect: v as AspectId })} options={aspects.map((a) => [a.id, a.name])} /></div>
+          <div class="bar"><div class="grow"><Select id={`a-${n}`} label="Kind" value={s.aspect} onChange={(v) => step(n, { aspect: v as AspectId | '' })} options={[['', 'Task'], ...aspects.map((a): [string, string] => [a.id, a.name])]} /></div>
             <button class="iconbtn" style={{ alignSelf: 'end' }} type="button" aria-label={`Remove step ${n + 1}`} onClick={() => { const old = t.steps; set({ steps: old.filter((_, k) => k !== n) }); toast('Step removed', 'Undo', () => set({ steps: old })); }}><Icon name="bin" /></button></div></li>)}</ol>
         <button class="link bad" type="button" onClick={() => { remove('templates', id); toast('Deleted', 'Undo', () => put('templates', t)); back('templates'); }}><Icon name="bin" />Delete template</button>
       </div>

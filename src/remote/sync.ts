@@ -12,7 +12,7 @@ import { checkPlace, getFile, putFile, readKey, readRepo, Stop, type Need, type 
  * Always in this order: read, unlock, combine here, save here, lock, send. The file is replaced only if it is still the one that was read.
  */
 /** Raise this whenever a stored field is added, so that an older app never drops it from the copy. */
-const FORMAT = 1;
+const FORMAT = 2; // 2: templates hold plain tasks
 const APP = 'oodai-sync', QUIET = 45_000, OFTEN = 5 * 60_000;
 interface Link extends Place { lock: Lock; base: Base | null; turn: number; at: number }
 interface Inside { format: number; turn: number; data: Record<string, unknown>; prefs: Record<string, unknown> }

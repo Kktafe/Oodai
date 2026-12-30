@@ -5,13 +5,14 @@ import { today } from '../domain/dates';
 import { directionFor } from '../domain/defaults';
 import { calendarFile } from '../domain/ics';
 import { aspectOf, personas } from '../domain/metadata';
-import { doneChanges, isPersonal, needsPartnerChecks, PARTNER_CHECKS } from '../domain/rules';
+import { isPersonal, needsPartnerChecks, PARTNER_CHECKS } from '../domain/rules';
 import type { AspectId, Item, PersonaId } from '../domain/types';
 import { canMail } from '../domain/mail';
 import { queueMail } from '../remote/mail';
 import { AspectBar, copy, Field, missing, PersonPick, Pick, Screen, Select, Tip, toast } from '../ui/components';
 import { Icon } from '../ui/icons';
 import { back, go } from '../ui/router';
+import { finish, reopen } from './finish';
 
 /** Which persona an item speaks to: the chosen person, or the most usual one for its pleat. */
 const USUAL: Record<AspectId, PersonaId> = { commit: 'boss', meet: 'peer', deploy: 'colleague', support: 'pmo', redirect: 'peer', prompt: 'peer', template: 'colleague' };
@@ -24,7 +25,9 @@ export function ItemPage({ id }: { id: string }) {
   const topic = data.topics.find((t) => t.id === i.topicId), agent = data.agents.find((a) => a.id === i.agentId);
   const agents = data.agents.filter((a) => a.enabled || a.id === i.agentId), url = agent ? safeUrl(agent.url) : '';
   const pick = (aspect: AspectId) => { if (aspect !== i.aspect) set({ aspect, step: 0, direction: directionFor(aspect) }); };
-  const done = () => { const old = i; set(doneChanges(i)); queueMail(id, 'closed'); toast('Done', 'Undo', () => put('items', old), 'done'); back('today'); };
+  const done = () => { finish(i); back('today'); };
+  // The last status says it is finished, so it counts as finished. An earlier one on finished work opens it again.
+  const status = (n: number) => { if (meta && n === meta.flow.length - 1) { if (!i.doneAt) finish(i); } else set({ step: n, doneAt: null }); };
   const del = () => { remove('items', id); toast('Deleted', 'Undo', () => put('items', i), 'remove'); back('today'); };
   const calendar = () => { download(new File([calendarFile(i.id, i.title || 'Planner item', i.due, meta ? `${meta.name}${topic ? `, ${topic.title}` : ''}` : '')], 'planner-reminder.ics', { type: 'text/calendar' })); toast('Calendar file saved. Open it to add the reminder.'); };
   const handOver = async () => {
@@ -34,10 +37,10 @@ export function ItemPage({ id }: { id: string }) {
     toast(url ? 'Brief copied. Paste it into the project.' : 'Brief copied. Add this agent’s link in Settings to open it from here.');
   };
   return (
-    <Screen title={meta?.name ?? 'Sort this'} sub={meta?.what ?? 'Pick the pleat it belongs to'} tone={i.aspect || 'main'} backTo={i.topicId ? `topic/${i.topicId}` : 'today'} showSave foot={<>
+    <Screen title={meta?.name ?? (topic ? 'Task' : 'Sort this')} sub={meta?.what ?? (topic ? 'Pick a pleat only if it needs more detail' : 'Pick the pleat it belongs to')} tone={i.aspect || 'main'} backTo={i.topicId ? `topic/${i.topicId}` : 'today'} showSave foot={<>
       <AspectBar value={i.aspect} settings={settings} keep={i.aspect} onPick={pick} />
       <div class="bar">
-        {i.doneAt ? <button class="btn ghost" type="button" onClick={() => set({ doneAt: null })}>Open again</button> : <>
+        {i.doneAt ? <button class="btn ghost" type="button" onClick={() => reopen(i)}>Open again</button> : <>
           <a class="btn ghost" href={`#/nudge/${id}`}>Follow up</a><button class="btn" type="button" onClick={done}>Mark done</button></>}
       </div></>}>
       <div class="stack narrow">
@@ -52,7 +55,7 @@ export function ItemPage({ id }: { id: string }) {
           {PARTNER_CHECKS.map((c, n) => <button key={c} class="check" type="button" aria-pressed={i.partnerChecks[n] ?? false} onClick={() => set({ partnerChecks: i.partnerChecks.map((v, k) => (k === n ? !v : v)) })}><span class="box"><Icon name="check" size={18} /></span><span>{c}</span></button>)}
           <small>Anything left open stays on your Today list.</small></section>}
         {meta && <>
-          <div class="field"><span class="lab">Status</span><div class="steps" role="group" aria-label="Status">{meta.flow.map((s, n) => <button key={s} type="button" aria-pressed={n === i.step} onClick={() => set({ step: n })}>{s}</button>)}</div></div>
+          <div class="field"><span class="lab">Status</span><div class="steps" role="group" aria-label="Status">{meta.flow.map((s, n) => <button key={s} type="button" aria-pressed={n === i.step} onClick={() => status(n)}>{s}</button>)}</div></div>
           <div class="field"><span class="lab">Who owes whom</span><Pick label="Direction" value={i.direction} onPick={(direction) => set({ direction })} options={[['i-owe', 'I owe'], ['they-owe', 'They owe me']]} /></div>
           {i.aspect === 'commit' && <div class="field"><label for="i-sure">How sure am I: {i.confidence}%</label><input id="i-sure" type="range" min="10" max="100" step="10" value={i.confidence} onInput={(e) => set({ confidence: Number(e.currentTarget.value) })} /></div>}
           {meta.fields.map((f) => <Field key={f.key} id={f.key.replace('.', '-')} label={f.label} area value={i.fields[f.key] ?? ''} onInput={(v) => set({ fields: { ...i.fields, [f.key]: v } })} />)}

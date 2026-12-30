@@ -1,26 +1,29 @@
 import { useState } from 'preact/hooks';
-import { patch, put, remove, useStore } from '../data/store';
+import { patch, patchSettings, put, remove, useStore } from '../data/store';
 import { label, stamp } from '../domain/dates';
 import { newItem, newPerson, newTemplate, newTopic } from '../domain/defaults';
 import { aspects } from '../domain/metadata';
-import { cloneTopic, creditNames, isOpen, isPersonal, namesOf, needsBoss, nextDay, splitNames, stepsOf } from '../domain/rules';
+import { finish, reopen } from './finish';
+import { cloneTopic, creditNames, isOpen, isPersonal, namesOf, needsBoss, nextDay, progressOf, splitNames, stepsOf, taskLines } from '../domain/rules';
 import type { AspectId, Data, Origin, Topic } from '../domain/types';
-import { AspectBar, Confirm, Empty, Field, ItemRow, missing, PeoplePick, PersonPick, Pick, Screen, Sheet, Tip, toast } from '../ui/components';
+import { dropDictation } from '../speech/dictate';
+import { AspectBar, Confirm, Empty, Field, ItemRow, missing, PeoplePick, PersonPick, Pick, ProgressBar, Screen, Sheet, Tip, toast } from '../ui/components';
 import { Icon } from '../ui/icons';
 import { go } from '../ui/router';
 
 const ORIGIN: Record<Origin, string> = { own: 'My own idea', assigned: 'Assigned to me', regular: 'Regular duty', personal: 'Personal' };
 
 function Card({ t, data }: { t: Topic; data: Data }) {
-  const items = data.items.filter((i) => i.topicId === t.id), open = items.filter(isOpen);
+  const items = data.items.filter((i) => i.topicId === t.id), p = progressOf(t.id, items), tasks = items.filter((i) => !i.aspect).length, open = items.filter(isOpen);
   const next = open.filter((i) => nextDay(i)).sort((a, b) => nextDay(a).localeCompare(nextDay(b)))[0] ?? open[0];
   const count = aspects.map((a) => ({ a, n: items.filter((i) => i.aspect === a.id).length })).filter((x) => x.n);
   return (
     <a class="card" href={`#/topic/${t.id}`}>
-      <span class="weave">{count.map(({ a, n }) => <span key={a.id} data-tone={a.id} style={{ flex: n }} />)}</span>
+      <span class="weave">{count.map(({ a, n }) => <span key={a.id} data-tone={a.id} style={{ flex: n }} />)}{tasks > 0 && <span data-tone="main" style={{ flex: tasks }} />}</span>
       <strong>{t.title || 'Untitled topic'}</strong>
       <small>{[ORIGIN[t.origin], t.closedAt ? `closed ${stamp(t.closedAt)}` : t.due ? `due ${label(t.due)}` : 'no date yet'].join(' · ')}</small>
-      <small>{count.map(({ a, n }) => `${n} ${a.name.toLowerCase()}`).join(', ') || 'Nothing in it yet'}</small>
+      {p ? <ProgressBar p={p} /> : <small>No tasks yet</small>}
+      <small>{[tasks && `${tasks} ${tasks === 1 ? 'task' : 'tasks'}`, ...count.map(({ a, n }) => `${n} ${a.name.toLowerCase()}`)].filter(Boolean).join(', ')}</small>
       {!t.closedAt && (needsBoss(t) ? <span class="due hot">Tell your boss before you share this wider</span> : next && <span>Next: {next.title || 'Untitled'}</span>)}
     </a>
   );
@@ -49,8 +52,16 @@ export function TopicPage({ id }: { id: string }) {
   if (!t) return missing('topics');
   const items = data.items.filter((i) => i.topicId === id).sort((a, b) => Number(!isOpen(a)) - Number(!isOpen(b)) || (nextDay(a) || '9999').localeCompare(nextDay(b) || '9999'));
   const shown = pick ? items.filter((i) => i.aspect === pick) : items, open = items.filter(isOpen).length;
-  const groups = [...aspects.map((a) => ({ id: a.id, name: a.name })), { id: '' as const, name: 'Not sorted yet' }];
-  const add = () => go(`item/${put('items', newItem({ topicId: id, aspect: pick || 'commit' })).id}`);
+  const groups = [{ id: '' as const, name: 'Tasks' }, ...aspects.map((a) => ({ id: a.id, name: a.name }))], p = progressOf(id, items), kind = pick ? aspects.find((a) => a.id === pick)!.name.toLowerCase() : 'task';
+  const draft = settings.taskDrafts[id] ?? '', write = (text: string) => { const rest = Object.entries(settings.taskDrafts).filter(([k]) => k !== id); patchSettings({ taskDrafts: Object.fromEntries(text ? [...rest, [id, text]] : rest) }); };
+  const add = () => {
+    const lines = taskLines(draft), at = Date.now();
+    if (!lines.length) { toast('Type what has to be done first.'); document.getElementById('t-add')?.focus(); return; }
+    dropDictation('t-add');
+    const made = lines.map((title, n) => put('items', newItem({ title, topicId: id, aspect: pick, createdAt: at + n })));
+    write('');
+    toast(made.length === 1 ? 'Added' : `${made.length} added`, made.length === 1 ? 'Open' : 'Undo', () => { if (made.length === 1) go(`item/${made[0]!.id}`); else for (const i of made) remove('items', i.id); });
+  };
   const told = () => { const old = t.bossKnowsAt; patch('topics', id, { bossKnowsAt: old ? null : Date.now() }); if (old) toast('Marked as not told', 'Undo', () => patch('topics', id, { bossKnowsAt: old })); };
   const close = () => { setAsk(false); patch('topics', id, { closedAt: Date.now() }); setAfter(true); };
   const keep = () => {
@@ -67,7 +78,9 @@ export function TopicPage({ id }: { id: string }) {
   return (
     <Screen title={t.title || 'Untitled topic'} sub={[t.origin === 'assigned' && by ? `Assigned by ${by}` : ORIGIN[t.origin], t.due && `due ${label(t.due)}`].filter(Boolean).join(', ')} backTo="topics" foot={<>
       <AspectBar value={pick} settings={settings} onPick={(a) => set(a === pick ? '' : a)} />
-      <div class="bar"><button class="btn" type="button" onClick={add}><Icon name="plus" />{pick ? `Add ${aspects.find((a) => a.id === pick)!.name.toLowerCase()}` : 'Add to topic'}</button></div></>}>
+      {!t.closedAt && <div class="adder" onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); add(); } }}>
+        <div class="grow"><Field id="t-add" label={`Add a ${kind}`} area enterKeyHint="done" value={draft} onInput={write} /></div><button class="btn" type="button" aria-label={`Add ${kind}`} onClick={add}><Icon name="plus" />Add</button></div>}</>}>
+      {p && <section class="card trim"><ProgressBar p={p} big />{p.percent === 100 && !t.closedAt && <><small>{t.closing ? `Everything is done. Is this true now: “${t.closing}”` : 'Everything is done. Add what is missing, or close it.'}</small><button class="btn" type="button" onClick={close}>Close this topic</button></>}</section>}
       <a class="card trim" href={`#/edit/${id}`}><small>Closed means</small><span>{t.closing || 'Not written yet. Tap to say what closed looks like.'}</span></a>
       {!isPersonal(t) && <div class="two">
         <button class={`note ${t.bossKnowsAt ? 'good' : needsBoss(t) ? 'bad' : ''}`} style={{ border: '0', textAlign: 'left' }} type="button" aria-pressed={t.bossKnowsAt !== null} onClick={told}><strong>{t.bossKnowsAt ? 'Boss knows' : 'Boss not told yet'}</strong><br />{t.bossKnowsAt ? stamp(t.bossKnowsAt) : 'Tap once told'}</button>
@@ -75,11 +88,11 @@ export function TopicPage({ id }: { id: string }) {
       </div>}
       <section><h2>{pick ? `${aspects.find((a) => a.id === pick)!.name} only` : 'Everything on this topic'}</h2>
         {shown.length ? <div class="board">{groups.map((g) => ({ g, rows: shown.filter((i) => i.aspect === g.id) })).filter((x) => x.rows.length).map(({ g, rows }) => (
-          <div class="col" key={g.id} data-tone={g.id || 'main'}><h3>{g.id && <Icon name={g.id} size={20} />}{g.name}</h3>{rows.map((i) => <ItemRow key={i.id} item={i} people={data.people} />)}</div>))}</div>
-          : <Empty>Nothing here yet.</Empty>}
+          <div class="col" key={g.id} data-tone={g.id || 'main'}><h3>{g.id && <Icon name={g.id} size={20} />}<span class="grow">{g.name}</span><small>{rows.filter((i) => !isOpen(i)).length} of {rows.length}</small></h3>{rows.map((i) => <ItemRow key={i.id} item={i} people={data.people} onTick={() => (i.doneAt ? reopen(i) : finish(i))} />)}</div>))}</div>
+          : <Empty>{pick ? 'None of these yet. Add one below.' : 'Write down everything this topic needs, one task at a time, or paste a list. Each one you finish moves the topic forward.'}</Empty>}
       </section>
       {t.closedAt ? <section class="stack"><p class="note good">Closed {stamp(t.closedAt)}</p><button class="btn" type="button" onClick={keep}>Save as template</button><button class="btn ghost" type="button" onClick={() => patch('topics', id, { closedAt: null })}>Open again</button></section>
-        : <button class="link" type="button" onClick={() => (open ? setAsk(true) : close())}>Close this topic</button>}
+        : p?.percent !== 100 && <button class="link" type="button" onClick={() => (open ? setAsk(true) : close())}>Close this topic</button>}
       <button class="link" type="button" onClick={clone}><Icon name="template" />Make a copy</button>
       {after && <Sheet title="Topic closed" onClose={() => setAfter(false)}><p>Keep the steps that worked, so the next one starts faster.</p>
         <button class="btn" type="button" onClick={keep}>Save as template</button><button class="btn ghost" type="button" onClick={clone}>Make a copy</button>

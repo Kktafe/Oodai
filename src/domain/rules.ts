@@ -1,7 +1,7 @@
 import { addWorkDays, dayOf, today } from './dates';
 import { newItem, newTopic } from './defaults';
 import { aspectOf } from './metadata';
-import { PERSONAS, type AspectId, type Data, type Item, type MentorNote, type Person, type TemplateStep, type Topic } from './types';
+import { PERSONAS, type Data, type Item, type MentorNote, type Person, type TemplateStep, type Topic } from './types';
 
 export const MAX_TONE = 4;
 export const TONES = ['Helpful', 'Specific', 'Options', 'Escalate'] as const;
@@ -11,6 +11,19 @@ export const MENTOR_CHECKS = [
 ] as const;
 
 export const isOpen = (i: Item): boolean => i.doneAt === null;
+/** Plain tasks live in a topic and need no pleat. Only loose captures still have to be sorted. */
+export const isSorted = (i: Item): boolean => i.aspect !== '' || i.topicId !== '';
+export interface Progress { done: number; total: number; percent: number }
+/**
+ * How far a topic is: finished entries out of all, whatever their kind, each counting the same. It is worked out from the entries each time and
+ * never stored, so it cannot be wrong. 100% only when everything is finished. Null for a topic with nothing in it.
+ */
+export function progressOf(topicId: string, items: Item[]): Progress | null {
+  const all = items.filter((i) => i.topicId === topicId), done = all.filter((i) => !isOpen(i)).length;
+  return all.length ? { done, total: all.length, percent: done ? Math.max(1, Math.floor((done / all.length) * 100)) : 0 } : null;
+}
+/** One task a line. Bullets, numbers and tick boxes from a pasted list are dropped. */
+export const taskLines = (text: string): string[] => text.split('\n').map((s) => s.replace(/^\s*(?:[-*•–]\s+|\d{1,3}[.)]\s+)?(?:\[[ xX]?\]\s+)?/, '').trim()).filter(Boolean).slice(0, 100);
 /** The day an item needs attention: the earlier of its due date and its next prompt. */
 export const nextDay = (i: Item): string => [i.due, i.promptAt].filter(Boolean).sort()[0] ?? '';
 const byDay = (a: Item, b: Item) => (nextDay(a) || '9999').localeCompare(nextDay(b) || '9999') || a.createdAt - b.createdAt;
@@ -27,11 +40,11 @@ export interface TodayList { unsorted: Item[]; now: Item[]; waiting: Item[]; lat
 export function todayList(items: Item[], topics: Topic[], day = today()): TodayList {
   const closed = new Set(topics.filter((t) => t.closedAt !== null).map((t) => t.id));
   const all = items.filter((i) => isOpen(i) && !closed.has(i.topicId)).sort(byDay), open = workItems(all, topics), work = new Set(open);
-  const sorted = open.filter((i) => i.aspect);
+  const sorted = open.filter(isSorted);
   const isNow = (i: Item) => { const d = nextDay(i); return d !== '' && d <= day; };
   return {
     personal: all.filter((i) => !work.has(i)),
-    unsorted: open.filter((i) => !i.aspect),
+    unsorted: open.filter((i) => !isSorted(i)),
     now: sorted.filter(isNow),
     waiting: sorted.filter((i) => !isNow(i) && i.direction === 'they-owe'),
     later: sorted.filter((i) => !isNow(i) && i.direction === 'i-owe'),
@@ -72,6 +85,9 @@ export const doneChanges = (i: Item, now = Date.now()): Partial<Item> => ({
   doneAt: now, step: i.aspect ? aspectOf(i.aspect).flow.length - 1 : 0,
 });
 
+/** Back to work: the last status would say it is finished. */
+export const reopenChanges = (i: Item): Partial<Item> => ({ doneAt: null, step: i.aspect ? Math.min(i.step, 1) : 0 });
+
 /* ---- People ---- */
 export const byPersona = (people: Person[]): Person[] =>
   [...people].sort((a, b) => PERSONAS.indexOf(a.persona) - PERSONAS.indexOf(b.persona) || a.name.localeCompare(b.name));
@@ -103,4 +119,4 @@ export function cloneTopic(t: Topic, items: Item[], now = Date.now()): { topic: 
   const topic = newTopic({ title: `${t.title || 'Untitled topic'} (copy)`, origin: t.origin, assignedById: t.assignedById, assignedBy: t.assignedBy, closing: t.closing, creditIds: t.creditIds, credit: t.credit, createdAt: now });
   return { topic, items: inOrder(items).map((i, n) => newItem({ title: i.title, topicId: topic.id, aspect: i.aspect, personId: i.personId, confidence: i.confidence, direction: i.direction, fields: { ...i.fields }, agentId: i.agentId, createdAt: now + n })) };
 }
-export const stepsOf = (items: Item[]): TemplateStep[] => inOrder(items).filter((i) => i.aspect).map((i) => ({ aspect: i.aspect as AspectId, title: i.title }));
+export const stepsOf = (items: Item[]): TemplateStep[] => inOrder(items).map((i) => ({ aspect: i.aspect, title: i.title }));

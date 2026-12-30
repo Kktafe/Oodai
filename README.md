@@ -2,6 +2,7 @@
 
 A private planner for topics, promises and people. It is an installable web app (PWA) for one-handed use. It works offline, and what you type stays on your devices.
 
+- **Topics that show how far they are:** write down every task a topic needs. Whatever you finish, a plain task, a commit, a deploy or any other pleat, raises the topic's completion %.
 - **Seven pleats:** Commit, Meet, Deploy, Support, Redirect, Prompt and Template. Each has its own fields, status steps and coaching. Switch any of them off in Settings.
 - **Seven personas:** boss, PMO, peer, colleague, virtual team, partner and mentor, with wording to suit each.
 - **Saves as you type:** no save button, and a half-typed line survives a closed app.
