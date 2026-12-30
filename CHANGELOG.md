@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.5.1
+
+- Fixed: on a busy phone, dictation could stop in the middle of a sentence
+
 ## 1.5.0
 
 - Dictation in English and Tamil. Download a language in Settings → Dictation, then tap the microphone above a text box

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { getSettings, patchSettings } from '../data/store';
 import { readSpeech, savedSpeech, type Speech } from '../remote/speech-files';
-import { hear, nothing, written, type SpeechEvent } from './words';
+import { drawn, hear, nothing, written, type SpeechEvent } from './words';
 import type { FromWorker, ToWorker } from './worker';
 
 /** One microphone for the whole app. Sound goes to the engine on this device and is then forgotten. */
@@ -78,13 +78,13 @@ export function dropDictation(field: string): void {
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopDictation(); });
 
 export function useDictation(field: string, value: string, write: (text: string) => void) {
-  const [, draw] = useState(0), last = useRef<string | null>(null), latest = useRef(write);
+  const [, draw] = useState(0), waiting = useRef<string[]>([]), latest = useRef(write);
   latest.current = write;
   useEffect(() => { const f = () => draw((n) => n + 1); watchers.add(f); return () => { watchers.delete(f); dropDictation(field); }; }, [field]);
   const mine = take?.field === field;
   // Filed, cleared or restored meanwhile: what is heard no longer belongs here.
-  useEffect(() => { if (mine && last.current !== null && value !== last.current) dropDictation(field); }, [value]);
-  const start = () => { last.current = value; void dictate(field, value, (t) => { last.current = t; latest.current(t); }); };
+  useEffect(() => { if (!mine) return; const left = drawn(waiting.current, value); if (left) waiting.current = left; else dropDictation(field); }, [value]);
+  const start = () => { waiting.current = []; let now = value; void dictate(field, value, (t) => { if (t === now) return; now = t; waiting.current.push(t); latest.current(t); }); };
   const lang = language(), swap = saved.length > 1 && lang ? () => patchSettings({ speechLang: lang === 'en' ? 'ta' : 'en' }) : null;
   return { lang, phase: mine ? phase : ('off' as Phase), busy: !mine && phase !== 'off', start, swap };
 }

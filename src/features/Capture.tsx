@@ -3,7 +3,7 @@ import { newItem } from '../domain/defaults';
 import { aspectOf } from '../domain/metadata';
 import { isPersonal } from '../domain/rules';
 import type { AspectId } from '../domain/types';
-import { useDictation } from '../speech/dictate';
+import { dropDictation, useDictation } from '../speech/dictate';
 import { activeAspects, Mic, SaveNote, Select, toast } from '../ui/components';
 import { Fan } from '../ui/Fan';
 import { Icon } from '../ui/icons';
@@ -18,6 +18,7 @@ export function Capture() {
   const file = (aspect: AspectId | '') => {
     const title = text.trim();
     if (!title) { toast('Type a few words first.'); ref.current?.focus(); return; }
+    dropDictation('capture-text');
     const item = put('items', newItem({ title, aspect, topicId }));
     patchSettings({ captureDraft: '' });
     toast(aspect ? `Filed as ${aspectOf(aspect).name}` : 'Kept to sort later', 'Open', () => go(`item/${item.id}`), aspect || undefined);

@@ -9,6 +9,11 @@ export function hear(h: Heard, events: SpeechEvent[]): Heard {
   }
   return { fixed, open };
 }
+/**
+ * Texts written to a field but not yet seen drawn there, oldest first. A slow screen may skip some or show an old one late.
+ * Returns what is still to come, or null when the field holds something dictation did not write.
+ */
+export function drawn(written: string[], shown: string): string[] | null { const n = written.indexOf(shown); return n < 0 ? null : written.slice(n + 1); }
 /** What was in the field before, then what was heard. */
 export function written(before: string, h: Heard): string {
   const said = [...h.fixed, ...h.open].reduce((s, w) => s + (w.join || !s ? '' : ' ') + w.text, '').trim();
