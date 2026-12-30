@@ -7,7 +7,7 @@ features → ui → domain
     ↘ data ↗
 ```
 
-`domain` imports nothing from the other folders, so its rules can be tested alone.
+`remote` reads from `data` and `domain`. `domain` imports nothing from the other folders, so its rules can be tested alone.
 
 ## Saving
 
@@ -26,8 +26,12 @@ features → ui → domain
 
 The build writes `sw.js` with a list of all files and a version made from their contents. A new version downloads in the background and waits until the user taps **Update**.
 
+## The helper
+
+`src/remote` is the only folder that may use the network; a lint rule and the page's security policy enforce it. `shared` holds what the app and helper say to each other, and when to ring. In `helper/src`, `index.ts` checks each request, `reminder-clock.ts` is one Durable Object that remembers and wakes itself, and `push.ts` locks and signs messages with Web Crypto. The timing rules are plain functions, so another server could run them.
+
 ## Limits by design
 
-- With no server, the app cannot send notifications while closed. Items can be added to the calendar instead.
+- Alerts while the app is closed need the owner's own [helper](HELPER.md). Without it, the app has no server at all.
 - It cannot start an agent by itself; it hands over a brief.
 - Remembering a backup folder depends on the Chrome version. Where it is missing, the app offers Share and Downloads.

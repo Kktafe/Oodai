@@ -95,6 +95,8 @@ export async function load(): Promise<void> {
   tell();
 }
 
+/** Runs after every change, for parts of the app that are not a screen. */
+export const onChange = (f: () => void): void => { listeners.add(f); };
 export const getData = (): Data => data;
 export const getSettings = (): Settings => data.settings[0] ?? defaultSettings();
 export function put<K extends TableName>(table: K, rec: Tables[K]): Tables[K] {

@@ -2,6 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.3.0
+
+- Alerts when Oodai is closed, through your own free helper on Cloudflare. It is optional; [the guide](docs/HELPER.md) shows the set-up. Until then nothing changes
+- The alert has Snooze 5 and Snooze 20 buttons. A tap opens My day
+- The helper is told only times and days, never topics, people or notes
+
 ## 1.2.0
 
 - My day: choose what gets each hour, from work and personal topics. Oodai shows due work that has no hour, and can place it for you

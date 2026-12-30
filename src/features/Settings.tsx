@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { VERSION } from '../app-info';
+import { HELPER, VERSION } from '../app-info';
 import { autoBackup, backUpNow, canPickFolder, canUndoRestore, NeedsPassword, pickFolder, readBackup, restore, savedFolder, savedLock, undoRestore, type BackupWay } from '../data/backup';
 import { makeLock } from '../data/crypto';
 import { setKept } from '../data/db';
@@ -11,6 +11,7 @@ import { newAgent } from '../domain/defaults';
 import { aspects } from '../domain/metadata';
 import type { Agent, Data, ThemeId } from '../domain/types';
 import { install, isInstalled, protectStorage, storageSafe, usePwa } from '../pwa';
+import { connect, disconnect, helperReady, isConnected, sendTest } from '../remote/helper';
 import { Badge, Confirm, Empty, Field, Pick, Screen, Select, Switch, toast } from '../ui/components';
 import { Icon, type IconName } from '../ui/icons';
 import { go } from '../ui/router';
@@ -63,13 +64,26 @@ function Appearance() {
     <p class="lab">{s.theme === 'kanchi' ? 'Kasavu cream with Kanchipuram silk colours and a temple border.' : 'Black and white, with no decoration.'}</p>
     <div class="field"><label for="lift">Raise the bottom controls: {s.lift} px</label><input id="lift" type="range" min="0" max="80" step="4" value={s.lift} onInput={(e) => patchSettings({ lift: Number(e.currentTarget.value) })} /><small>Move it until + sits under your thumb without stretching.</small></div></Page>;
 }
+/** Shown only when the owner has set up a helper. */
+function Alerts() {
+  const [on, setOn] = useState(isConnected), [code, setCode] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const run = (f: () => Promise<void>, said: string) => { setBusy(true); setError(''); f().then(() => toast(said), (e: unknown) => setError(e instanceof Error ? e.message : 'That did not work.')).finally(() => { setBusy(false); setOn(isConnected()); }); };
+  return <section class="stack"><h2>Alerts when Oodai is closed</h2>
+    {!helperReady() ? <p class="lab">{HELPER ? 'This browser cannot receive alerts. Open Oodai in Chrome, or install it.' : 'These need your own free helper, which is not set up yet. Until then the pop-up appears while Oodai is open.'}</p>
+      : on ? <><p class="note good">This device is connected. Your helper knows the two times, and whether today is planned or closed. It never gets your topics, people or notes.</p>
+        <div class="bar"><button class="btn ghost" type="button" disabled={busy} onClick={() => run(disconnect, 'Alerts are off')}>Turn off</button><button class="btn" type="button" disabled={busy} onClick={() => run(sendTest, 'Test sent')}>Send a test</button></div></>
+      : <><Field id="helper-code" label="Helper code" type="password" value={code} onInput={setCode} hint="The code you chose when setting up the helper." />
+        <button class="btn" type="button" disabled={busy || !code.trim()} onClick={() => run(async () => { await connect(code); setCode(''); }, 'Alerts are on')}>Turn on alerts</button></>}
+    {error && <p class="note bad" role="alert">{error}</p>}</section>;
+}
 function DaySettings() {
   const { settings: s } = useStore(), hours = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, n): [string, string] => [String(a + n), `${String(a + n).padStart(2, '0')}:00`]);
   const clock = (id: string, name: string, value: string, set: (v: string) => void) => <div class="field"><label for={id}>{name}</label><input id={id} type="time" value={value} onChange={(e) => { if (isTime(e.currentTarget.value)) set(e.currentTarget.value); }} /></div>;
   return <Page title="My day" sub="Plan in the morning, close in the evening">
-    <Switch id="day-on" label="Show the My day pop-up" note="Appears while Oodai is open, every day, until you plan, close or put it off." on={s.dayOn} onChange={(dayOn) => patchSettings({ dayOn })} />
+    <Switch id="day-on" label="Show the My day pop-up" note="Appears every day, until you plan, close or put it off." on={s.dayOn} onChange={(dayOn) => patchSettings({ dayOn })} />
     <div class="two">{clock('day-am', 'Morning', s.morning, (morning) => patchSettings({ morning }))}{clock('day-pm', 'Evening', s.evening, (evening) => patchSettings({ evening }))}</div>
     <div class="two"><Select id="day-from" label="First hour shown" value={String(s.hourFrom)} onChange={(v) => patchSettings({ hourFrom: Number(v) })} options={hours(5, 12)} /><Select id="day-to" label="Last hour ends" value={String(s.hourTo)} onChange={(v) => patchSettings({ hourTo: Number(v) })} options={hours(13, 23)} /></div>
+    <Alerts />
     <Switch id="tips-on" label="Show a small line of wisdom" note="From Thirukkural, Aathichudi and well-known books, where you plan and edit." on={s.tips} onChange={(tips) => patchSettings({ tips })} /></Page>;
 }
 function Pleats() {
@@ -146,9 +160,9 @@ function Privacy() {
   return <Page title="Storage and privacy" sub={isInstalled() ? 'Installed on this phone' : 'Running in the browser'}>
     <p class={`note ${safe ? 'good' : ''}`}>{safe ? 'Protected: Android will not clear your planner to free space.' : 'Not protected yet: Android may clear it if the phone runs out of space.'}</p>
     {safe === false && <button class="btn" type="button" onClick={() => void protectStorage().then((ok) => { setSafe(ok); if (!ok) toast('Not allowed yet. Install the app, then try again.'); })}>Protect my data</button>}
-    <p>The app sends nothing. It has no account, no tracking and no server, and the browser blocks it from contacting other sites. Text leaves the phone only when you copy, share, back up or open an agent.</p>
+    <p>{HELPER ? 'Your topics, people and notes stay on this device. There is no account and no tracking. If you turn on alerts, your own helper is told your reminder times, your time zone and which days are planned or closed, and nothing else. The browser blocks every other site.' : 'The app sends nothing. It has no account, no tracking and no server, and the browser blocks it from contacting other sites.'} Text leaves the phone only when you copy, share, back up or open an agent.</p>
     <p>Clearing Chrome’s site data or uninstalling may delete everything here. Your backup file is the only other copy.</p>
     <button class="link bad" type="button" onClick={() => setAsk(true)}><Icon name="bin" />Erase everything</button>
-    {ask && <Confirm title="Erase everything?" text="All topics, people, agents, settings and the restore copy go from this phone. Backup files you saved stay where they are." yes="Erase" onNo={() => setAsk(false)} onYes={() => { setAsk(false); void eraseAll().then(() => { toast('Everything was erased'); go('today', true); }); }} />}
+    {ask && <Confirm title="Erase everything?" text="All topics, people, agents, settings and the restore copy go from this phone. Backup files you saved stay where they are." yes="Erase" onNo={() => setAsk(false)} onYes={() => { setAsk(false); void disconnect().then(eraseAll).then(() => { toast('Everything was erased'); go('today', true); }); }} />}
   </Page>;
 }

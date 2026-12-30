@@ -1,11 +1,13 @@
 # Oodai
 
-A private planner for topics, promises and people. It is an installable web app (PWA) for one-handed use. It works offline, and everything you type stays on your phone.
+A private planner for topics, promises and people. It is an installable web app (PWA) for one-handed use. It works offline, and what you type stays on your phone.
 
 - **Seven pleats:** Commit, Meet, Deploy, Support, Redirect, Prompt and Template. Each has its own fields, status steps and coaching. Switch any of them off in Settings.
 - **Seven personas:** boss, PMO, peer, colleague, virtual team, partner and mentor, with wording to suit each.
 - **Saves as you type:** no save button, and a half-typed line survives a closed app.
 - **Two themes:** Kanchi (kasavu cream and Kanchipuram silk colours) and Standard (black and white).
+- **My day:** give each hour a focus, close the day in the evening, and replan around leave.
+- **Alerts when closed (optional):** through [your own free helper](docs/HELPER.md), which never sees your topics.
 - **Agents:** copies a brief for a Claude Project and opens it. You paste and send.
 - **Backup:** one file, with an optional password, to a folder you choose.
 
@@ -43,10 +45,12 @@ npm run audit    # known vulnerabilities
 | `src/data` | Database, auto-save, backup, encryption, checking of imported files |
 | `src/ui` | Shared parts: icons, fan, buttons, addresses |
 | `src/features` | One file per screen |
+| `src/remote` | The only code that uses the network: the link to the helper |
+| `helper`, `shared` | The optional helper on Cloudflare, and what both sides agree on |
 | `src/styles` | Themes and layout |
 | `public` | Manifest and icons |
 | `tests/unit`, `tests/e2e` | Fast logic tests, and tests in a real browser |
 | `.github` | Test, security and release workflows, and templates |
-| `docs` | [Architecture](docs/ARCHITECTURE.md), [testing](docs/TESTING.md), [releasing](docs/RELEASING.md), [privacy](docs/PRIVACY.md) |
+| `docs` | [Architecture](docs/ARCHITECTURE.md), [testing](docs/TESTING.md), [releasing](docs/RELEASING.md), [privacy](docs/PRIVACY.md), [helper](docs/HELPER.md) |
 
 Released under the [MIT License](LICENSE). Changes are in the [changelog](CHANGELOG.md).

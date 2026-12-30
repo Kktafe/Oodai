@@ -5,6 +5,11 @@ updates:
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     groups: { tools: { dependency-type: development } }
+  - package-ecosystem: npm
+    directory: /helper
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { helper: { dependency-type: development } }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

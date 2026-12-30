@@ -19,6 +19,7 @@ jobs:
         with: { node-version: 22 }
       - run: npm run audit
       - run: npm ci --ignore-scripts && npm audit signatures
+      - run: cd helper && npm audit --audit-level=high && npm ci --ignore-scripts && npm audit signatures
   new-dependencies:
     name: Review new dependencies
     if: github.event_name == 'pull_request'

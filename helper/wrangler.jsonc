@@ -1,0 +1,11 @@
+{
+  "name": "oodai-helper",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [{ "name": "CLOCK", "class_name": "ReminderClock" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ReminderClock"] }],
+  "ratelimits": [{ "name": "TRIES", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
+  "observability": { "enabled": false }
+}
