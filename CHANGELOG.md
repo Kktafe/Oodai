@@ -2,6 +2,17 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.2.0
+
+- My day: choose what gets each hour, from work and personal topics. Oodai shows due work that has no hour, and can place it for you
+- A pop-up at 8:10 and 17:40, every day, while Oodai is open. Snooze 5 or 20 minutes, choose a time, or leave it until tomorrow. It never interrupts typing
+- Close the day: see what you finished, decide what is late, and choose tomorrow's first focus. Work then stays out of sight until morning
+- Mark leave or a public holiday and Oodai suggests a new plan. Nothing moves until you apply it
+- A small line from Thirukkural, Aathichudi or a well-known book where you plan and edit. It can be switched off
+- Fixed: a page opened in the first moment after start could be missed
+- Safer: saved work is kept even if the settings are missing
+- Messages no longer cover the main button
+
 ## 1.1.0
 
 - Assigned by and Credit to are chosen from People, or added on the spot. Names typed earlier are kept

@@ -1,7 +1,7 @@
 import { patchSettings, useStore } from '../data/store';
 import { today, weekOf } from '../domain/dates';
 import { isOpen, needsBoss, promisesKept, todayList, workItems, workTopics } from '../domain/rules';
-import { Screen } from '../ui/components';
+import { Screen, Tip } from '../ui/components';
 import { Icon } from '../ui/icons';
 
 export function Review() {
@@ -21,6 +21,7 @@ export function Review() {
   const tick = (n: number) => patchSettings({ review: { week, done: done.includes(n) ? done.filter((x) => x !== n) : [...done, n] } });
   return (
     <Screen title="Weekly review" sub={`${done.length} of ${steps.length} done this week`} tab="review" backTo="today">
+      <Tip what="close" />
       <section class="narrow">{k.total ? <><strong class="figure">{k.kept} of {k.total}</strong>promises kept on time this month
         {k.total <= 40 && <div class="tally" aria-hidden="true">{Array.from({ length: k.total }, (_, n) => <span key={n} class={n < k.kept ? 'kept' : ''} />)}</div>}</> : <p class="lab">Your count of kept promises starts when you finish a Commit with a due date.</p>}</section>
       <ol class="plain narrow">{steps.map(([t, m, to], n) => <li key={t} style={{ display: 'flex', alignItems: 'center' }}><button class="check grow" type="button" aria-pressed={done.includes(n)} onClick={() => tick(n)}><span class="box"><Icon name="check" size={18} /></span><span><strong>{t}</strong><small>{m}</small></span></button><a class="link" style={{ minWidth: '56px', justifyContent: 'center' }} href={`#/${to}`} aria-label={`Open ${to} for: ${t}`}>Open</a></li>)}</ol>

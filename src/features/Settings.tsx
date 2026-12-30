@@ -6,12 +6,12 @@ import { makeLock } from '../data/crypto';
 import { setKept } from '../data/db';
 import { eraseAll, patch, patchSettings, put, remove, useStore } from '../data/store';
 import { safeUrl } from '../domain/brief';
-import { stamp } from '../domain/dates';
+import { isTime, stamp } from '../domain/dates';
 import { newAgent } from '../domain/defaults';
 import { aspects } from '../domain/metadata';
 import type { Agent, Data, ThemeId } from '../domain/types';
 import { install, isInstalled, protectStorage, storageSafe, usePwa } from '../pwa';
-import { Badge, Confirm, Empty, Field, Pick, Screen, Switch, toast } from '../ui/components';
+import { Badge, Confirm, Empty, Field, Pick, Screen, Select, Switch, toast } from '../ui/components';
 import { Icon, type IconName } from '../ui/icons';
 import { go } from '../ui/router';
 
@@ -22,6 +22,7 @@ const Page = ({ title, sub, children, foot }: { title: string; sub: string; chil
 export function SettingsPage({ id }: { id: string }) {
   if (id === 'profile') return <Profile />;
   if (id === 'appearance') return <Appearance />;
+  if (id === 'day') return <DaySettings />;
   if (id === 'pleats') return <Pleats />;
   if (id === 'agents') return <Agents />;
   if (id === 'backup') return <Backup />;
@@ -35,6 +36,7 @@ function Home() {
   const rows: [string, IconName, string, string][] = [
     ['profile', 'people', 'Profile', [s.profileName, s.profileRole].filter(Boolean).join(', ') || 'Your name and role'],
     ['appearance', 'support', 'Appearance', `${s.theme === 'kanchi' ? 'Kanchi' : 'Standard'} theme, thumb height`],
+    ['day', 'today', 'My day', s.dayOn ? `Pop-up at ${s.morning} and ${s.evening}` : 'Pop-up is off'],
     ['pleats', 'template', 'Pleats', `${on} of ${aspects.length} on`],
     ['agents', 'agent', 'Agents', agents.map((a) => a.name || 'No name').join(', ') || 'None on'],
     ['backup', 'redirect', 'Backup and restore', s.lastBackupAt ? `Last backup ${stamp(s.lastBackupAt)}` : 'No backup yet'],
@@ -60,6 +62,15 @@ function Appearance() {
     <div class="field"><span class="lab">Theme</span><Pick<ThemeId> label="Theme" value={s.theme} onPick={(theme) => patchSettings({ theme })} options={[['kanchi', 'Kanchi silk'], ['standard', 'Standard']]} /></div>
     <p class="lab">{s.theme === 'kanchi' ? 'Kasavu cream with Kanchipuram silk colours and a temple border.' : 'Black and white, with no decoration.'}</p>
     <div class="field"><label for="lift">Raise the bottom controls: {s.lift} px</label><input id="lift" type="range" min="0" max="80" step="4" value={s.lift} onInput={(e) => patchSettings({ lift: Number(e.currentTarget.value) })} /><small>Move it until + sits under your thumb without stretching.</small></div></Page>;
+}
+function DaySettings() {
+  const { settings: s } = useStore(), hours = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, n): [string, string] => [String(a + n), `${String(a + n).padStart(2, '0')}:00`]);
+  const clock = (id: string, name: string, value: string, set: (v: string) => void) => <div class="field"><label for={id}>{name}</label><input id={id} type="time" value={value} onChange={(e) => { if (isTime(e.currentTarget.value)) set(e.currentTarget.value); }} /></div>;
+  return <Page title="My day" sub="Plan in the morning, close in the evening">
+    <Switch id="day-on" label="Show the My day pop-up" note="Appears while Oodai is open, every day, until you plan, close or put it off." on={s.dayOn} onChange={(dayOn) => patchSettings({ dayOn })} />
+    <div class="two">{clock('day-am', 'Morning', s.morning, (morning) => patchSettings({ morning }))}{clock('day-pm', 'Evening', s.evening, (evening) => patchSettings({ evening }))}</div>
+    <div class="two"><Select id="day-from" label="First hour shown" value={String(s.hourFrom)} onChange={(v) => patchSettings({ hourFrom: Number(v) })} options={hours(5, 12)} /><Select id="day-to" label="Last hour ends" value={String(s.hourTo)} onChange={(v) => patchSettings({ hourTo: Number(v) })} options={hours(13, 23)} /></div>
+    <Switch id="tips-on" label="Show a small line of wisdom" note="From Thirukkural, Aathichudi and well-known books, where you plan and edit." on={s.tips} onChange={(tips) => patchSettings({ tips })} /></Page>;
 }
 function Pleats() {
   const { data, settings: s } = useStore(), on = aspects.filter((a) => s.pleats[a.id]).length;

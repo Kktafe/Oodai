@@ -7,7 +7,7 @@ import { calendarFile } from '../domain/ics';
 import { aspectOf, personas } from '../domain/metadata';
 import { doneChanges, isPersonal, needsPartnerChecks, PARTNER_CHECKS } from '../domain/rules';
 import type { AspectId, Item, PersonaId } from '../domain/types';
-import { AspectBar, copy, Field, missing, PersonPick, Pick, Screen, Select, toast } from '../ui/components';
+import { AspectBar, copy, Field, missing, PersonPick, Pick, Screen, Select, Tip, toast } from '../ui/components';
 import { Icon } from '../ui/icons';
 import { back } from '../ui/router';
 
@@ -22,8 +22,8 @@ export function ItemPage({ id }: { id: string }) {
   const topic = data.topics.find((t) => t.id === i.topicId), agent = data.agents.find((a) => a.id === i.agentId);
   const agents = data.agents.filter((a) => a.enabled || a.id === i.agentId), url = agent ? safeUrl(agent.url) : '';
   const pick = (aspect: AspectId) => { if (aspect !== i.aspect) set({ aspect, step: 0, direction: directionFor(aspect) }); };
-  const done = () => { const old = i; set(doneChanges(i)); toast('Done', 'Undo', () => put('items', old)); back('today'); };
-  const del = () => { remove('items', id); toast('Deleted', 'Undo', () => put('items', i)); back('today'); };
+  const done = () => { const old = i; set(doneChanges(i)); toast('Done', 'Undo', () => put('items', old), 'done'); back('today'); };
+  const del = () => { remove('items', id); toast('Deleted', 'Undo', () => put('items', i), 'remove'); back('today'); };
   const calendar = () => { download(new File([calendarFile(i.id, i.title || 'Planner item', i.due, meta ? `${meta.name}${topic ? `, ${topic.title}` : ''}` : '')], 'planner-reminder.ics', { type: 'text/calendar' })); toast('Calendar file saved. Open it to add the reminder.'); };
   const handOver = async () => {
     if (!agent || !(await copy(agentBrief(i, topic, agent)))) return;
@@ -39,6 +39,7 @@ export function ItemPage({ id }: { id: string }) {
           <a class="btn ghost" href={`#/nudge/${id}`}>Follow up</a><button class="btn" type="button" onClick={done}>Mark done</button></>}
       </div></>}>
       <div class="stack narrow">
+        {i.aspect && <Tip what={i.aspect} />}
         <Field id="i-title" label="What is it?" area value={i.title} onInput={(title) => set({ title })} />
         <Select id="i-topic" label="Topic" value={topic ? i.topicId : ''} onChange={(topicId) => set({ topicId })} options={[['', 'No topic'], ...data.topics.filter((t) => !t.closedAt || t.id === i.topicId).map((t): [string, string] => [t.id, t.title || 'Untitled'])]} />
         <div class="two">

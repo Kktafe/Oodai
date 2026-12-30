@@ -18,7 +18,7 @@ export function Capture() {
     if (!title) { toast('Type a few words first.'); ref.current?.focus(); return; }
     const item = put('items', newItem({ title, aspect, topicId }));
     patchSettings({ captureDraft: '' });
-    toast(aspect ? `Filed as ${aspectOf(aspect).name}` : 'Kept to sort later', 'Open', () => go(`item/${item.id}`));
+    toast(aspect ? `Filed as ${aspectOf(aspect).name}` : 'Kept to sort later', 'Open', () => go(`item/${item.id}`), aspect || undefined);
   };
   const clear = () => { const old = text; patchSettings({ captureDraft: '' }); toast('Draft cleared', 'Undo', () => patchSettings({ captureDraft: old })); };
   return (

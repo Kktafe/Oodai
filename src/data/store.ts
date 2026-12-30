@@ -69,7 +69,8 @@ export async function flush(): Promise<void> {
 
 export async function load(): Promise<void> {
   const raw = await readAll();
-  if (!raw.settings.length) { data = starter(); await replaceAll(data); }
+  // Only a completely empty planner is new. Anything else is kept, even if its settings are missing.
+  if (TABLES.every((t) => !raw[t].length)) { data = starter(); await replaceAll(data); }
   else data = readData(raw);
   try {
     const left = JSON.parse(localStorage.getItem(JOURNAL) ?? '[]') as Change[];

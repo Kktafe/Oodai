@@ -15,6 +15,10 @@ export const addWorkDays = (s: string, n: number): string => {
   while (left > 0) { day = addDays(day, 1); const w = parse(day).getDay(); if (w !== 0 && w !== 6) left--; }
   return day;
 };
+export const isTime = (s: string): boolean => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+/** The moment of a clock time on a day, in the phone's own time zone. */
+export const momentOf = (day: string, time: string): number => { const d = parse(day), [h, m] = time.split(':').map(Number); d.setHours(h!, m, 0, 0); return d.getTime(); };
+export const isWeekend = (s: string): boolean => [0, 6].includes(parse(s).getDay());
 export const daysBetween = (a: string, b: string): number => Math.round((parse(b).getTime() - parse(a).getTime()) / 864e5);
 export const label = (s: string, now = today()): string => {
   if (!s) return '';
@@ -25,6 +29,7 @@ export const label = (s: string, now = today()): string => {
   if (n < 7) return parse(s).toLocaleDateString('en-GB', { weekday: 'short' });
   return parse(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 };
+export const shortDay = (s: string): string => parse(s).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
 export const longDay = (s: string): string => parse(s).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 /** Monday of the week that holds the day. */
 export const weekOf = (s: string): string => addDays(s, -((parse(s).getDay() + 6) % 7));

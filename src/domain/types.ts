@@ -37,17 +37,31 @@ export interface Agent extends Rec { name: string; purpose: string; url: string;
 export interface TemplateStep { aspect: AspectId; title: string }
 export interface Template extends Rec { name: string; when: string; steps: TemplateStep[]; uses: number }
 export interface MentorNote extends Rec { text: string; checks: boolean[]; sharedAt: number | null; learned: string; createdAt: number }
+/** How a day is spent. Empty means the usual: work on Monday to Friday, off at the weekend. */
+export const DAY_KINDS = ['', 'work', 'am', 'pm', 'leave', 'holiday'] as const;
+export type DayKind = (typeof DAY_KINDS)[number];
+export interface Block { hour: number; kind: 'item' | 'topic'; ref: string }
+/** The plan of one day. Its id is the date. */
+export interface DayPlan extends Rec {
+  kind: DayKind; blocks: Block[];
+  /** When the morning plan and the evening close were finished. */
+  plannedAt: number | null; closedAt: number | null;
+}
 export interface Settings extends Rec {
   theme: ThemeId; pleats: Record<AspectId, boolean>; profileName: string; profileRole: string;
   /** Extra space in px under the bottom controls, to suit the thumb. */
   lift: number;
   autoBackup: boolean; lastBackupAt: number | null;
   review: { week: string; done: number[] };
+  dayOn: boolean; morning: string; evening: string; hourFrom: number; hourTo: number;
+  /** The My day pop-up stays away until this time. */
+  snoozeUntil: number;
+  tips: boolean;
   captureDraft: string; captureTopicId: string;
 }
 export interface Tables {
-  topics: Topic; items: Item; people: Person; agents: Agent; templates: Template; notes: MentorNote; settings: Settings;
+  topics: Topic; items: Item; people: Person; agents: Agent; templates: Template; notes: MentorNote; days: DayPlan; settings: Settings;
 }
 export type TableName = keyof Tables;
-export const TABLES: TableName[] = ['topics', 'items', 'people', 'agents', 'templates', 'notes', 'settings'];
+export const TABLES: TableName[] = ['topics', 'items', 'people', 'agents', 'templates', 'notes', 'days', 'settings'];
 export type Data = { [K in TableName]: Tables[K][] };

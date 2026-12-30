@@ -10,6 +10,8 @@ export const go = (path: string, swap = false): void => { if (swap) location.rep
 export const back = (to: string): void => { if (history.length > 1) history.back(); else go(to, true); };
 export function useRoute(): Route {
   const [r, set] = useState(() => parseRoute(location.hash));
-  useEffect(() => { const f = () => set(parseRoute(location.hash)); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  useEffect(() => { const f = () => { const n = parseRoute(location.hash); set((o) => (o.page === n.page && o.id === n.id ? o : n)); }; addEventListener('hashchange', f);
+    f(); // the address may have changed between the first drawing and now
+    return () => removeEventListener('hashchange', f); }, []);
   return r;
 }

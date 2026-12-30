@@ -1,6 +1,9 @@
 import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { useStore } from './data/store';
+import { DayPage } from './features/Day';
+import { DayPrompt } from './features/DayPrompt';
+import { Replan } from './features/Replan';
 import { Capture } from './features/Capture';
 import { ItemPage } from './features/ItemPage';
 import { Mentor } from './features/Mentor';
@@ -25,6 +28,7 @@ export function applyTheme(s: Settings): void {
 const pages: Record<string, (id: string) => JSX.Element> = {
   today: () => <Today />, capture: () => <Capture />, topics: () => <Topics />, topic: (id) => <TopicPage id={id} />, edit: (id) => <TopicEdit id={id} />,
   item: (id) => <ItemPage id={id} />, nudge: (id) => <Nudge id={id} />, mentor: () => <Mentor />, people: () => <People />, person: (id) => <PersonPage id={id} />,
+  day: (id) => <DayPage id={id} />, replan: (id) => <Replan id={id} />,
   templates: () => <Templates />, plan: (id) => <TemplatePage id={id} />, review: () => <Review />, settings: (id) => <SettingsPage id={id} />,
 };
 export function App() {
@@ -32,6 +36,7 @@ export function App() {
   useEffect(() => applyTheme(settings), [settings.theme, settings.lift]);
   return <>
     <div key={`${page}/${id}`} style={{ height: '100%' }}>{(pages[page] ?? pages.today!)(id)}</div>
+    <DayPrompt page={page} />
     <Toasts />
     {update && <div class="toasts"><p class="toast"><span>A new version is ready</span><button type="button" onClick={() => void applyUpdate()}>Update</button></p></div>}
   </>;

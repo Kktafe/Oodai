@@ -5,7 +5,7 @@ import { newItem, newPerson, newTemplate, newTopic } from '../domain/defaults';
 import { aspects } from '../domain/metadata';
 import { cloneTopic, creditNames, isOpen, isPersonal, namesOf, needsBoss, nextDay, splitNames, stepsOf } from '../domain/rules';
 import type { AspectId, Data, Origin, Topic } from '../domain/types';
-import { AspectBar, Confirm, Empty, Field, ItemRow, missing, PeoplePick, PersonPick, Pick, Screen, Sheet, toast } from '../ui/components';
+import { AspectBar, Confirm, Empty, Field, ItemRow, missing, PeoplePick, PersonPick, Pick, Screen, Sheet, Tip, toast } from '../ui/components';
 import { Icon } from '../ui/icons';
 import { go } from '../ui/router';
 
@@ -104,6 +104,7 @@ export function TopicEdit({ id }: { id: string }) {
   return (
     <Screen title="Topic details" sub="Only the title matters now" backTo={`topic/${id}`} showSave foot={<div class="bar"><button class="btn" type="button" onClick={() => go(`topic/${id}`, true)}>Open topic</button></div>}>
       <div class="stack narrow">
+        <Tip what="topic" />
         <Field id="t-title" label="Title" area value={t.title} onInput={(title) => set({ title })} />
         <div class="field"><span class="lab">Where it came from</span><Pick cols={2} label="Origin" value={t.origin} onPick={(origin) => set({ origin })} options={[['own', 'My idea'], ['assigned', 'Assigned'], ['regular', 'Regular duty'], ['personal', 'Personal']]} /></div>
         {t.origin === 'personal' && <p class="note">Kept out of work lists, counts, boss reminders and agent briefs. It is still in your backup file.</p>}

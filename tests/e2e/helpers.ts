@@ -1,4 +1,7 @@
-import type { Page } from '@playwright/test';
+import { test as base, type Page } from '@playwright/test';
+
+/** Every test starts on Monday 28 December 2026 at 07:00, before the My day pop-up, so results never depend on the hour. */
+export const test = base.extend({ context: async ({ context }, use) => { await context.clock.install({ time: new Date('2026-12-28T07:00:00') }); await use(context); } });
 
 /** Fills the planner through the database, using sample names only. */
 export async function seed(page: Page, theme: 'kanchi' | 'standard' = 'kanchi'): Promise<void> {
@@ -14,7 +17,7 @@ export async function seed(page: Page, theme: 'kanchi' | 'standard' = 'kanchi'):
       people: [['p1', 'Raghavan', 'boss'], ['p2', 'Meera', 'pmo'], ['p3', 'Anil', 'peer'], ['p4', 'Divya', 'colleague'], ['p5', 'Lucia', 'virtual'], ['p6', 'Nordlys Consulting', 'partner']].map(([id, name, persona]) => ({ ...r(id!), name, persona, note: '', timeZone: id === 'p5' ? 'Europe/Lisbon' : '' })),
       items: [item('i1', 'commit', 'Send gateway options paper', 'p1', day(0)), item('i2', 'meet', 'Integration review', 'p2', day(1)), item('i3', 'deploy', 'Load test script', 'p4', day(2)), item('i4', 'prompt', 'Interface list', 'p3', day(0)), item('i5', 'redirect', 'Partner sign-on queries', 'p3', day(3)), item('i6', 'support', 'Dependency list', 'p2', day(4)), item('i7', 'template', 'Partner checklist', 'p4', ''), item('i8', 'commit', 'Cost view', 'p2', day(0), { doneAt: now }), item('i10', 'deploy', 'Connector build', 'p6', day(6)), item('i11', 'commit', 'Collect the forms', '', day(1), { topicId: 't3' }), item('i9', '', 'Ask about token refresh', '', '', { topicId: '' })],
     };
-    const db = await new Promise<IDBDatabase>((ok, no) => { const q = indexedDB.open('oodai', 1); q.onsuccess = () => ok(q.result); q.onerror = () => no(new Error('open')); });
+    const db = await new Promise<IDBDatabase>((ok, no) => { const q = indexedDB.open('oodai'); q.onsuccess = () => ok(q.result); q.onerror = () => no(new Error('open')); });
     await new Promise<void>((ok, no) => {
       const tx = db.transaction([...Object.keys(rows), 'settings'], 'readwrite');
       for (const [t, list] of Object.entries(rows)) for (const x of list) tx.objectStore(t).put(x);
@@ -27,4 +30,4 @@ export async function seed(page: Page, theme: 'kanchi' | 'standard' = 'kanchi'):
   await page.reload();
   await page.getByRole('heading', { level: 1 }).waitFor();
 }
-export const PAGES = ['today', 'capture', 'topics', 'topic/t1', 'edit/t1', 'topic/t3', 'edit/t3', 'item/i1', 'item/i3', 'item/i10', 'nudge/i4', 'mentor', 'people', 'person/p5', 'templates', 'plan/tpl-decision', 'review', 'settings', 'settings/profile', 'settings/appearance', 'settings/pleats', 'settings/agents', 'settings/backup', 'settings/privacy'];
+export const PAGES = ['today', 'capture', 'topics', 'topic/t1', 'edit/t1', 'topic/t3', 'edit/t3', 'item/i1', 'item/i3', 'item/i10', 'nudge/i4', 'day', 'day/close', 'day/2026-12-29', 'replan/2026-12-28', 'settings/day', 'mentor', 'people', 'person/p5', 'templates', 'plan/tpl-decision', 'review', 'settings', 'settings/profile', 'settings/appearance', 'settings/pleats', 'settings/agents', 'settings/backup', 'settings/privacy'];

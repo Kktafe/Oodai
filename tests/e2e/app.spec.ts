@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { chromium, expect, test } from '@playwright/test';
-import { seed } from './helpers';
+import { chromium, expect } from '@playwright/test';
+import { seed, test } from './helpers';
 
 test('text typed without any button survives a killed tab', async ({ page, context }) => {
   await page.goto('./#/capture');
@@ -21,7 +21,7 @@ test('capture, file, open and finish an item', async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel('If-then plan')).toHaveValue('When the vendor replies, I update page 2');
   await page.getByRole('button', { name: 'Mark done' }).click();
-  await expect(page.getByText('Done', { exact: true })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: /^Done/ })).toBeVisible();
 });
 test('works with no network, also after a restart', async ({ page, context }) => {
   await page.goto('./');

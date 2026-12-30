@@ -1,4 +1,4 @@
-import { ASPECTS, type Agent, type AspectId, type Data, type Item, type MentorNote, type Person, type Settings, type Template, type Topic } from './types';
+import { ASPECTS, type Agent, type AspectId, type Data, type DayPlan, type Item, type MentorNote, type Person, type Settings, type Template, type Topic } from './types';
 
 export const newId = (): string => crypto.randomUUID();
 const base = () => ({ id: newId(), updatedAt: Date.now() });
@@ -16,9 +16,11 @@ export const newAgent = (p: Partial<Agent> = {}): Agent => ({ ...base(), name: '
 export const newTemplate = (p: Partial<Template> = {}): Template => ({ ...base(), name: '', when: '', steps: [], uses: 0, ...p });
 export const newNote = (p: Partial<MentorNote> = {}): MentorNote =>
   ({ ...base(), text: '', checks: [false, false, false, false], sharedAt: null, learned: '', createdAt: Date.now(), ...p });
+export const newDay = (id: string, p: Partial<DayPlan> = {}): DayPlan => ({ id, updatedAt: Date.now(), kind: '', blocks: [], plannedAt: null, closedAt: null, ...p });
 export const defaultSettings = (): Settings => ({
   id: 'me', updatedAt: 0, theme: 'kanchi', pleats: Object.fromEntries(ASPECTS.map((a) => [a, true])) as Record<AspectId, boolean>,
   profileName: '', profileRole: '', lift: 0, autoBackup: false, lastBackupAt: null, review: { week: '', done: [] },
+  dayOn: true, morning: '08:10', evening: '17:40', hourFrom: 8, hourTo: 20, snoozeUntil: 0, tips: true,
   captureDraft: '', captureTopicId: '',
 });
 /** What a new phone starts with. Fixed ids keep a restore from doubling them. */
@@ -27,7 +29,7 @@ export function starter(): Data {
   const t = (id: string, name: string, when: string, steps: [AspectId, string][]): Template =>
     ({ id, updatedAt: 0, name, when, uses: 0, steps: steps.map(([aspect, title]) => ({ aspect, title })) });
   return {
-    topics: [], items: [], people: [], notes: [], settings: [defaultSettings()],
+    topics: [], items: [], people: [], notes: [], days: [], settings: [defaultSettings()],
     agents: [agent(1, 'Alpha'), agent(2, 'K'), agent(3, 'Quick'), agent(4, 'Vagai')],
     templates: [
       t('tpl-handover', 'Hand work to a peer', 'Work fits a peer better than you', [

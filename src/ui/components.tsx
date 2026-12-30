@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { label } from '../domain/dates';
 import { aspectOf, aspects, personas } from '../domain/metadata';
 import { newPerson } from '../domain/defaults';
+import { tipFor, type TipFor } from '../domain/tips';
 import { byPersona, nextDay } from '../domain/rules';
 import type { AspectId, Item, Person, Settings } from '../domain/types';
 import { patch, put, useStore } from '../data/store';
@@ -27,6 +28,7 @@ export const Nav = ({ page }: { page: string }) => (
     {TABS.map(([to, icon, name]) => (
       <a key={to} href={`#/${to}`} aria-current={page === to ? 'page' : undefined}><Icon name={icon} size={23} /><span>{name}</span></a>
     ))}
+    <a class="nav-wide" href="#/day" aria-current={page === 'day' ? 'page' : undefined}><Icon name="support" size={23} /><span>My day</span></a>
     <a class="nav-wide" href="#/templates" aria-current={page === 'templates' ? 'page' : undefined}><Icon name="template" size={23} /><span>Templates</span></a>
     <a class="nav-wide" href="#/review" aria-current={page === 'review' ? 'page' : undefined}><Icon name="check" size={23} /><span>Weekly review</span></a>
     <a class="nav-wide" href="#/settings" aria-current={page === 'settings' ? 'page' : undefined}><Icon name="gear" size={23} /><span>Settings</span></a>
@@ -54,7 +56,7 @@ export function Screen({ title, sub, tone = 'main', backTo, tab, foot, children,
       </header>
       <Edge tone={tone} />
       <main class="body" tabIndex={-1}>{children}</main>
-      {foot && <div class="foot">{foot}</div>}
+      {foot && <div class="foot" ref={(el) => { document.documentElement.style.setProperty('--foot', `${el?.offsetHeight ?? 0}px`); }}>{foot}</div>}
       <Nav page={tab ?? ''} />
     </div>
   );
@@ -136,14 +138,23 @@ export function AspectBar({ value, onPick, settings, keep }: { value: AspectId |
   );
 }
 
+/** One small line from Tamil classics or a well-known book, in its own words. */
+export function Tip({ what }: { what: TipFor }) {
+  const { settings } = useStore();
+  if (!settings.tips) return null;
+  const t = tipFor(what);
+  return <small class="tip" lang={t.ta ? 'ta' : undefined}>{t.text} <cite>{t.from}</cite></small>;
+}
+
 /** A short message, with an optional action such as Undo. */
-let showToast: (t: { text: string; act?: string; run?: () => void }) => void = () => undefined;
-export const toast = (text: string, act?: string, run?: () => void): void => showToast({ text, act, run });
+interface Toast { text: string; act?: string; run?: () => void; tip?: TipFor }
+let showToast: (t: Toast) => void = () => undefined;
+export const toast = (text: string, act?: string, run?: () => void, tip?: TipFor): void => showToast({ text, act, run, tip });
 export function Toasts() {
-  const [t, set] = useState<{ text: string; act?: string; run?: () => void } | null>(null);
+  const [t, set] = useState<Toast | null>(null);
   useEffect(() => { showToast = set; return () => { showToast = () => undefined; }; }, []);
   useEffect(() => { if (!t) return; const n = setTimeout(() => set(null), 7000); return () => clearTimeout(n); }, [t]);
-  return <div class="toasts" role="status">{t && <p class="toast"><span>{t.text}</span>{t.act && <button type="button" onClick={() => { t.run?.(); set(null); }}>{t.act}</button>}</p>}</div>;
+  return <div class="toasts" role="status">{t && <p class="toast"><span>{t.text}{t.tip && <Tip what={t.tip} />}</span>{t.act && <button type="button" onClick={() => { t.run?.(); set(null); }}>{t.act}</button>}</p>}</div>;
 }
 
 export function Sheet({ title, children, onClose }: { title: string; children: ComponentChildren; onClose: () => void }) {

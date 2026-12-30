@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
-import { PAGES, seed } from './helpers';
+import { expect } from '@playwright/test';
+import { PAGES, seed, test } from './helpers';
 
 for (const theme of ['kanchi', 'standard'] as const) for (const width of [360, 407, 1280]) {
   test(`${theme} at ${width} px: accessible, no sideways scroll, easy to tap`, async ({ page }) => {

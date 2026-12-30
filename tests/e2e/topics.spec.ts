@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { seed } from './helpers';
+import { expect } from '@playwright/test';
+import { seed, test } from './helpers';
 
 test('a new person can be added while choosing who assigned the work', async ({ page }) => {
   await seed(page); await page.goto('./#/edit/t1');
