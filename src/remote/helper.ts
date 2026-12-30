@@ -7,7 +7,7 @@ import { newDay } from '../domain/defaults';
 import { planOf } from '../domain/day';
 
 /**
- * The only file that uses the network. It tells the helper when to ring. Only a mail brief, when the owner has turned that on, says anything about work or people.
+ * Tells the helper when to ring. Only a mail brief, when the owner has turned that on, says anything about work or people.
  * If the helper is off or unreachable, everything else works as before.
  */
 export interface Link extends Paired { url: string }

@@ -1,6 +1,6 @@
 # Oodai
 
-A private planner for topics, promises and people. It is an installable web app (PWA) for one-handed use. It works offline, and what you type stays on your phone.
+A private planner for topics, promises and people. It is an installable web app (PWA) for one-handed use. It works offline, and what you type stays on your devices.
 
 - **Seven pleats:** Commit, Meet, Deploy, Support, Redirect, Prompt and Template. Each has its own fields, status steps and coaching. Switch any of them off in Settings.
 - **Seven personas:** boss, PMO, peer, colleague, virtual team, partner and mentor, with wording to suit each.
@@ -11,6 +11,7 @@ A private planner for topics, promises and people. It is an installable web app 
 - **Mail drafts (optional):** Claude writes a draft in your Gmail when you hand over or finish work. You check and send.
 - **Dictation (optional):** speak in English or Tamil. Your voice is turned into text on the phone and never leaves it.
 - **Agents:** copies a brief for a Claude Project and opens it. You paste and send.
+- **Sync (optional):** keep phone and laptop the same through [your own private GitHub repository](docs/SYNC.md). It holds only a file locked with your password.
 - **Backup:** one file, with an optional password, to a folder you choose.
 
 ## Install on Android
@@ -47,13 +48,13 @@ npm run audit    # known vulnerabilities
 | `src/data` | Database, auto-save, backup, encryption, checking of imported files |
 | `src/ui` | Shared parts: icons, fan, buttons, addresses |
 | `src/features` | One file per screen |
-| `src/remote` | The only code that uses the network: the link to the helper |
+| `src/remote` | The only code that uses the network: the helper, sync and the dictation download |
 | `helper`, `shared` | The optional helper on Cloudflare, and what both sides agree on |
 | `src/styles` | Themes and layout |
 | `src/speech`, `public/speech` | Dictation, and the [tinyasr](https://github.com/dkaraush/tinyasr) engine and models it uses (Apache License 2.0) |
 | `public` | Manifest and icons |
 | `tests/unit`, `tests/e2e` | Fast logic tests, and tests in a real browser |
 | `.github` | Test, security and release workflows, and templates |
-| `docs` | [Architecture](docs/ARCHITECTURE.md), [testing](docs/TESTING.md), [releasing](docs/RELEASING.md), [privacy](docs/PRIVACY.md), [helper](docs/HELPER.md) |
+| `docs` | [Architecture](docs/ARCHITECTURE.md), [testing](docs/TESTING.md), [releasing](docs/RELEASING.md), [privacy](docs/PRIVACY.md), [helper](docs/HELPER.md), [sync](docs/SYNC.md) |
 
 Released under the [MIT License](LICENSE), except `public/speech`, which has [its own notice](public/speech/NOTICE.txt). Changes are in the [changelog](CHANGELOG.md).

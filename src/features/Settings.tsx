@@ -16,7 +16,9 @@ import { dropSpeech, getSpeech, savedSpeech, SPEECH, type Speech } from '../remo
 import { refreshSpeech } from '../speech/dictate';
 import { connect, disconnect, helperReady, isConnected, sendTest } from '../remote/helper';
 import { Badge, Confirm, Empty, Field, Pick, Screen, Select, Switch, toast } from '../ui/components';
+import { leaveSync, useSync } from '../remote/sync';
 import { Mails } from './Mails';
+import { Sync } from './Sync';
 import { Icon, type IconName } from '../ui/icons';
 import { go } from '../ui/router';
 
@@ -28,6 +30,7 @@ export function SettingsPage({ id }: { id: string }) {
   if (id === 'profile') return <Profile />;
   if (id === 'appearance') return <Appearance />;
   if (id === 'speech') return <Dictation />;
+  if (id === 'sync') return <Sync />;
   if (id === 'mail') return <Mails />;
   if (id === 'day') return <DaySettings />;
   if (id === 'pleats') return <Pleats />;
@@ -38,7 +41,7 @@ export function SettingsPage({ id }: { id: string }) {
 }
 
 function Home() {
-  const { data, settings: s } = useStore(), { canInstall } = usePwa();
+  const { data, settings: s } = useStore(), { canInstall } = usePwa(), sync = useSync();
   const on = aspects.filter((a) => s.pleats[a.id]).length, agents = data.agents.filter((a) => a.enabled);
   const rows: [string, IconName, string, string][] = [
     ['profile', 'people', 'Profile', [s.profileName, s.profileRole].filter(Boolean).join(', ') || 'Your name and role'],
@@ -49,6 +52,7 @@ function Home() {
     ['speech', 'mic', 'Dictation', 'Speak instead of typing, in English or Tamil'],
     ['mail', 'prompt', 'Mail drafts', s.mailOn ? `${waitingMails(data).length} waiting` : 'Off'],
     ['backup', 'redirect', 'Backup and restore', s.lastBackupAt ? `Last backup ${stamp(s.lastBackupAt)}` : 'No backup yet'],
+    ['sync', 'sync', 'Sync devices', !sync.repo ? 'Off. Keep phone and laptop the same' : sync.need ? 'Needs your attention' : sync.at ? `Last synced ${stamp(sync.at)}` : 'Not synced yet'],
     ['privacy', 'commit', 'Storage and privacy', 'Protect or erase what is on this phone'],
   ];
   return (
@@ -141,7 +145,7 @@ function Agents() {
 }
 
 function Backup() {
-  const { settings: s } = useStore();
+  const { settings: s } = useStore(), sync = useSync();
   const [folder, setFolder] = useState(''), [locked, setLocked] = useState(false), [pw, setPw] = useState(''), [again, setAgain] = useState(''), [busy, setBusy] = useState(false);
   const [file, setFile] = useState<{ text: string; ask: boolean } | null>(null), [filePw, setFilePw] = useState(''), [ready, setReady] = useState<{ data: Data; savedAt: string } | null>(null), [undo, setUndo] = useState(false), [err, setErr] = useState('');
   useEffect(() => { void savedFolder().then((f) => setFolder(f?.name ?? '')); void savedLock().then((l) => setLocked(!!l)); void canUndoRestore().then(setUndo); }, []);
@@ -174,7 +178,7 @@ function Backup() {
       {file?.ask && <><Field id="fpw" label="Password of this backup" type="password" autoComplete="off" value={filePw} onInput={setFilePw} /><button class="btn" type="button" disabled={busy || !filePw} onClick={() => void open(file.text, filePw)}>Unlock</button></>}
       {undo && <button class="link" type="button" onClick={() => void run(async () => { await undoRestore(); setUndo(false); toast('Your earlier data is back'); })}>Undo the last restore</button>}
     </section>
-    {ready && <Confirm title="Replace what is on this phone?" text={`The file has ${count(ready.data)}${ready.savedAt && !Number.isNaN(Date.parse(ready.savedAt)) ? `, saved ${stamp(Date.parse(ready.savedAt))}` : ''}. You can undo this afterwards.`} yes="Restore" onNo={() => setReady(null)}
+    {ready && <Confirm title="Replace what is on this phone?" text={`The file has ${count(ready.data)}${ready.savedAt && !Number.isNaN(Date.parse(ready.savedAt)) ? `, saved ${stamp(Date.parse(ready.savedAt))}` : ''}. You can undo this afterwards.${sync.repo ? ' Your synced devices follow.' : ''}`} yes="Restore" onNo={() => setReady(null)}
       onYes={() => { const d = ready.data; setReady(null); void run(async () => { await restore(d); setUndo(true); toast('Backup restored'); }); }} />}
   </Page>;
 }
@@ -185,9 +189,9 @@ function Privacy() {
   return <Page title="Storage and privacy" sub={isInstalled() ? 'Installed on this phone' : 'Running in the browser'}>
     <p class={`note ${safe ? 'good' : ''}`}>{safe ? 'Protected: Android will not clear your planner to free space.' : 'Not protected yet: Android may clear it if the phone runs out of space.'}</p>
     {safe === false && <button class="btn" type="button" onClick={() => void protectStorage().then((ok) => { setSafe(ok); if (!ok) toast('Not allowed yet. Install the app, then try again.'); })}>Protect my data</button>}
-    <p>{HELPER ? 'Your topics, people and notes stay on this device. There is no account and no tracking. If you turn on alerts, your own helper is told your reminder times, your time zone and which days are planned or closed, and nothing else. If you turn on mail drafts, the facts shown there go through your helper to your Claude account. The browser blocks every other site.' : 'The app sends nothing. It has no account, no tracking and no server, and the browser blocks it from contacting other sites.'} Text leaves the phone only when you copy, share, back up or open an agent.</p>
-    <p>Clearing Chrome’s site data or uninstalling may delete everything here. Your backup file is the only other copy.</p>
+    <p>{HELPER ? 'Your topics, people and notes stay on this device, unless you turn on sync. There is no account and no tracking. If you turn on alerts, your own helper is told your reminder times, your time zone and which days are planned or closed, and nothing else. If you turn on mail drafts, the facts shown there go through your helper to your Claude account. The browser blocks every other site but GitHub, for sync.' : 'The app sends nothing, unless you turn on sync. It has no account, no tracking and no server, and the browser blocks every site but GitHub, for sync.'} Synced data is locked with your password before it leaves. Other text leaves the phone only when you copy, share, back up or open an agent.</p>
+    <p>Clearing Chrome’s site data or uninstalling may delete everything here. Your backup file, or your synced copy, is the only other one.</p>
     <button class="link bad" type="button" onClick={() => setAsk(true)}><Icon name="bin" />Erase everything</button>
-    {ask && <Confirm title="Erase everything?" text="All topics, people, agents, settings and the restore copy go from this phone. Backup files you saved stay where they are." yes="Erase" onNo={() => setAsk(false)} onYes={() => { setAsk(false); void disconnect().then(() => dropSpeech().then(refreshSpeech).catch(() => undefined)).then(eraseAll).then(() => { toast('Everything was erased'); go('today', true); }); }} />}
+    {ask && <Confirm title="Erase everything?" text="All topics, people, agents, settings and the restore copy go from this phone, and sync is turned off here. Backup files and the locked copy on GitHub stay where they are." yes="Erase" onNo={() => setAsk(false)} onYes={() => { setAsk(false); void leaveSync().then(disconnect).then(() => dropSpeech().then(refreshSpeech).catch(() => undefined)).then(eraseAll).then(() => { toast('Everything was erased'); go('today', true); }); }} />}
   </Page>;
 }

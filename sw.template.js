@@ -19,7 +19,7 @@ const keep = (mode, use) => new Promise((ok, no) => {
 self.addEventListener('push', (e) => e.waitUntil((async () => {
   let what = 'morning'; try { what = e.data.json().what; } catch { /* shown as the morning alert */ }
   const [title, body, open] = SAY[what] ?? SAY.morning;
-  await self.registration.showNotification(title, { body, tag: 'my-day', renotify: true, requireInteraction: !!open, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { open }, actions: open ? [{ action: '5', title: 'Snooze 5 min' }, { action: '20', title: 'Snooze 20 min' }] : [] });
+  await self.registration.showNotification(title, { body, tag: 'my-day', renotify: true, requireInteraction: !!open, icon: 'icons/stream-192.png', badge: 'icons/stream-badge-96.png', data: { open }, actions: open ? [{ action: '5', title: 'Snooze 5 min' }, { action: '20', title: 'Snooze 20 min' }] : [] });
 })()));
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();

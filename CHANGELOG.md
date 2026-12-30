@@ -2,6 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.6.0
+
+- Sync devices: keep phone and laptop the same through your own private GitHub repository. Everything is locked with your password before it leaves the device. Off until you turn it on in Settings
+- Oodai refuses a public repository, asks before most entries would disappear, and can undo what came in
+- New app icon: a stream, which is what Oodai means. Android may take a day or two to show it
+
 ## 1.5.1
 
 - Fixed: on a busy phone, dictation could stop in the middle of a sentence

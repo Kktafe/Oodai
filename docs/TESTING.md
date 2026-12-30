@@ -10,6 +10,7 @@
 | Helper: timing, message locking against RFC 8291, hostile requests, in Cloudflare's own engine | `npm run check` in `helper` | Helper |
 | App and helper together: connect, alert, snooze, helper unreachable | `npm run e2e:helper` | CI |
 | Dictation: a real recording from microphone to saved text, offline | `npm run e2e` | CI |
+| Sync: two devices, conflicts, damaged or tampered copies, public repository, expired key, against a stand-in for GitHub | `npm run coverage`, `npm run e2e` | CI |
 | Known vulnerabilities and package signatures | `npm run audit` | Security |
 | Code scan (CodeQL) of the app and the workflows | GitHub only | Security |
 
@@ -27,4 +28,5 @@ Automatic tests use desktop Chromium with a phone-sized screen. These need a rea
 - Hand a brief to an agent and see the project open.
 - With the helper: **Send a test**, close the app, and wait for an alert at a time set a few minutes ahead. Try both snoozes.
 - Dictate two sentences in English and in Tamil. Check that text keeps up with your voice.
+- With a private repository: turn on sync on two devices, change something on each, and open both again.
 - Set the thumb height and reach every pleat with one hand.

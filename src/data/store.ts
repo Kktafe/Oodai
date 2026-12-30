@@ -111,6 +111,13 @@ export function patch<K extends TableName>(table: K, id: string, part: Partial<T
 export const patchSettings = (part: Partial<Settings>): void => { put('settings', { ...getSettings(), ...part }); };
 export const remove = (table: TableName, id: string): void => change({ table, id, rec: null });
 
+/** Takes in what another device changed, with its times as they are. False if this device could not save it. */
+export async function takeIn(changes: Change[], part: Partial<Settings>): Promise<boolean> {
+  for (const c of [...changes, ...(Object.keys(part).length ? [{ table: 'settings' as const, id: 'me', rec: { ...getSettings(), ...part } }] : [])]) { apply(c); pending.set(keyOf(c), c); }
+  journal(); tell();
+  await flush();
+  return saveState !== 'failed';
+}
 /** Swap everything, as a restore does. */
 export async function swapAll(next: Data): Promise<void> {
   await flush();

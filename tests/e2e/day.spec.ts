@@ -54,7 +54,7 @@ test('tips can be switched off', async ({ page }) => {
   await page.goto('./#/day'); await expect(page.locator('h1')).toHaveText('My day'); await expect(page.locator('.tip')).toHaveCount(0);
 });
 test('data saved by version 1.0 is kept when the database grows', async ({ page }) => {
-  await page.goto('./icons/icon-192.png');
+  await page.goto('./icons/stream-192.png');
   await page.evaluate(() => new Promise<void>((ok, no) => {
     const q = indexedDB.open('oodai', 1);
     q.onupgradeneeded = () => { for (const t of ['topics', 'items', 'people', 'agents', 'templates', 'notes', 'settings']) q.result.createObjectStore(t, { keyPath: 'id' }); q.result.createObjectStore('keep'); };

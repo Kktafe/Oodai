@@ -7,8 +7,8 @@ const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { versio
 /** The address of the owner's own helper, such as https://oodai-helper.name.workers.dev. Empty means the app has no server at all. */
 const HELPER = (process.env.HELPER_URL ?? '').trim().replace(/\/+$/, '');
 if (HELPER && !/^(https:\/\/[a-z0-9.-]+|http:\/\/localhost:\d+)$/.test(HELPER)) throw new Error('HELPER_URL must be a plain https address, without a path.');
-/** The browser itself enforces this: no script, connection or form may reach another site than the helper. */
-const CSP = ["default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self' data: blob:", `connect-src 'self'${HELPER && ` ${HELPER}`}`, "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'"].join('; ');
+/** The browser itself enforces this: no script, connection or form may reach another site than the helper and GitHub's API, which holds the locked copy for sync. */
+const CSP = ["default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self' data: blob:", `connect-src 'self' https://api.github.com${HELPER && ` ${HELPER}`}`, "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'"].join('; ');
 
 const csp = (): Plugin => ({
   name: 'csp', apply: 'build',

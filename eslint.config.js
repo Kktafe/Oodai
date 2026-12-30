@@ -16,7 +16,7 @@ export default ts.config(
       'no-eval': 'error', '@typescript-eslint/no-implied-eval': 'error',
     },
   },
-  // The one folder that may use the network, and only to reach the owner's helper.
+  // The one folder that may use the network, and only to reach the owner's helper and the owner's own GitHub repository.
   { files: ['src/remote/**/*.ts'], rules: { 'no-restricted-globals': 'off' } },
   // Test tools bring their own copy of the browser types, so a cast is needed with some versions and not with others.
   { files: ['tests/**/*.ts'], rules: { '@typescript-eslint/no-unnecessary-type-assertion': 'off' } },
