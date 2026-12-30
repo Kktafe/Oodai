@@ -28,7 +28,7 @@ The build writes `sw.js` with a list of all files and a version made from their 
 
 ## The helper
 
-`src/remote` is the only folder that may use the network; a lint rule and the page's security policy enforce it. `shared` holds what the app and helper say to each other, and when to ring. In `helper/src`, `index.ts` checks each request, `reminder-clock.ts` is one Durable Object that remembers and wakes itself, and `push.ts` locks and signs messages with Web Crypto. The timing rules are plain functions, so another server could run them.
+`src/remote` is the only folder that may use the network; a lint rule and the page's security policy enforce it. `shared` holds what the app and helper say to each other, and when to ring. In `helper/src`, `index.ts` checks each request, `reminder-clock.ts` is one Durable Object that remembers and wakes itself, and `push.ts` locks and signs messages with Web Crypto. `claude.ts` passes a mail brief to the owner's Claude routine. The timing rules are plain functions, so another server could run them.
 
 ## Limits by design
 

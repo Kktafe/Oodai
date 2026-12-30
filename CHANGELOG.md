@@ -2,6 +2,14 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.4.0
+
+- Mail drafts: when you give work to somebody or finish it, a draft can wait in your Gmail, written by your own Claude account. You check and send it. Off until you switch it on
+- For progress, tap Draft a mail on the item
+- A mail that assigns work waits until a partner's budget, contract and your boss are settled, and until your boss knows about your own idea
+- Settings → Mail drafts shows exactly what Claude is told. Without a helper, copy it to Claude with one tap
+- People have a mail address
+
 ## 1.3.0
 
 - Alerts when Oodai is closed, through your own free helper on Cloudflare. It is optional; [the guide](docs/HELPER.md) shows the set-up. Until then nothing changes

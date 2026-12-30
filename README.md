@@ -8,6 +8,7 @@ A private planner for topics, promises and people. It is an installable web app 
 - **Two themes:** Kanchi (kasavu cream and Kanchipuram silk colours) and Standard (black and white).
 - **My day:** give each hour a focus, close the day in the evening, and replan around leave.
 - **Alerts when closed (optional):** through [your own free helper](docs/HELPER.md), which never sees your topics.
+- **Mail drafts (optional):** Claude writes a draft in your Gmail when you hand over or finish work. You check and send.
 - **Agents:** copies a brief for a Claude Project and opens it. You paste and send.
 - **Backup:** one file, with an optional password, to a folder you choose.
 

@@ -41,3 +41,13 @@ test('work for a partner stays flagged until money, contract and boss are settle
   for (const c of ['Budget is approved', 'The contract covers this work', 'My boss agrees']) await page.getByRole('button', { name: c }).click();
   await page.goto('./#/today'); await expect(page.getByText('Connector build', { exact: true })).toBeVisible(); await expect(flag).toHaveCount(0);
 });
+test('without a helper, mail drafts are copied for Claude', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']); await context.route('https://claude.ai/**', (r) => r.fulfill({ body: 'claude' }));
+  await seed(page); await page.goto('./#/person/p4'); await page.getByLabel('Mail address').fill('divya@example.org');
+  await page.goto('./#/settings/mail'); await page.getByRole('switch', { name: /Prepare mail drafts/ }).check();
+  await page.goto('./#/item/i3'); await page.getByRole('button', { name: 'Mark done' }).click();
+  await page.goto('./#/settings/mail'); await expect(page.getByText('Work finished · Divya, divya@example.org')).toBeVisible();
+  const opened = context.waitForEvent('page'); await page.getByRole('button', { name: 'Copy and open Claude' }).click(); expect((await opened).url()).toBe('https://claude.ai/new');
+  await page.bringToFront(); const text = await page.evaluate(() => navigator.clipboard.readText()); expect(text).toContain('Load test script'); expect(text).toContain('Never send a mail');
+  await expect(page.getByText('Nothing is waiting.')).toBeVisible(); await expect(page.getByRole('heading', { name: 'Passed to Claude' })).toBeVisible();
+});

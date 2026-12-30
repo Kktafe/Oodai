@@ -7,7 +7,7 @@ import { newDay } from '../domain/defaults';
 import { planOf } from '../domain/day';
 
 /**
- * The only file that uses the network. It tells the helper when to ring, and nothing about topics, people or notes.
+ * The only file that uses the network. It tells the helper when to ring. Only a mail brief, when the owner has turned that on, says anything about work or people.
  * If the helper is off or unreachable, everything else works as before.
  */
 export interface Link extends Paired { url: string }
@@ -16,9 +16,11 @@ let link: Link | undefined, sent = '', timer: ReturnType<typeof setTimeout> | un
 
 async function call<T>(path: string, data: object, to: Pick<Link, 'id' | 'key'> | undefined = link): Promise<T> {
   let r: Response;
-  try { r = await fetch(HELPER + path, { method: 'POST', body: JSON.stringify(data), headers: { 'Content-Type': 'application/json', ...(to ? { Authorization: `Bearer ${to.id}.${to.key}` } : {}) }, signal: AbortSignal.timeout(10_000), credentials: 'omit', referrerPolicy: 'no-referrer' }); }
+  try { r = await fetch(HELPER + path, { method: 'POST', body: JSON.stringify(data), headers: { 'Content-Type': 'application/json', ...(to ? { Authorization: `Bearer ${to.id}.${to.key}` } : {}) }, signal: AbortSignal.timeout(path === '/mail' ? 30_000 : 10_000), credentials: 'omit', referrerPolicy: 'no-referrer' }); }
   catch (e) { throw new Error(NAMES.off, { cause: e }); }
   if (r.status === 401) { if (to) { link = undefined; await setKept('helper', undefined); throw new Error('This phone is no longer connected. Connect it again.'); } throw new Error(NAMES.code); }
+  if (r.status === 409) throw new Error('The helper has no Claude routine yet. See the guide on GitHub, or use Copy and open Claude.');
+  if (r.status === 424) throw new Error('Claude did not accept this. The routine may be paused, or its token has changed.');
   if (r.status === 429) throw new Error(NAMES.busy);
   if (!r.ok) throw new Error(NAMES.off);
   return (r.status === 204 ? undefined : await r.json()) as T;
@@ -87,4 +89,6 @@ export async function disconnect(): Promise<void> {
   link = undefined; sent = ''; await setKept('helper', undefined);
   await (await (await navigator.serviceWorker.ready).pushManager.getSubscription())?.unsubscribe().catch(() => false);
 }
+/** Passes the mail brief on. The helper keeps no copy. */
+export const sendBrief = (text: string): Promise<unknown> => call('/mail', { text });
 export async function sendTest(): Promise<void> { if (!(await call<{ sent: boolean }>('/test', {})).sent) throw new Error('The test could not be delivered. Turn alerts off and on again.'); }

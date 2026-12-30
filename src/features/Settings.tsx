@@ -8,11 +8,13 @@ import { eraseAll, patch, patchSettings, put, remove, useStore } from '../data/s
 import { safeUrl } from '../domain/brief';
 import { isTime, stamp } from '../domain/dates';
 import { newAgent } from '../domain/defaults';
+import { waitingMails } from '../domain/mail';
 import { aspects } from '../domain/metadata';
 import type { Agent, Data, ThemeId } from '../domain/types';
 import { install, isInstalled, protectStorage, storageSafe, usePwa } from '../pwa';
 import { connect, disconnect, helperReady, isConnected, sendTest } from '../remote/helper';
 import { Badge, Confirm, Empty, Field, Pick, Screen, Select, Switch, toast } from '../ui/components';
+import { Mails } from './Mails';
 import { Icon, type IconName } from '../ui/icons';
 import { go } from '../ui/router';
 
@@ -23,6 +25,7 @@ const Page = ({ title, sub, children, foot }: { title: string; sub: string; chil
 export function SettingsPage({ id }: { id: string }) {
   if (id === 'profile') return <Profile />;
   if (id === 'appearance') return <Appearance />;
+  if (id === 'mail') return <Mails />;
   if (id === 'day') return <DaySettings />;
   if (id === 'pleats') return <Pleats />;
   if (id === 'agents') return <Agents />;
@@ -40,6 +43,7 @@ function Home() {
     ['day', 'today', 'My day', s.dayOn ? `Pop-up at ${s.morning} and ${s.evening}` : 'Pop-up is off'],
     ['pleats', 'template', 'Pleats', `${on} of ${aspects.length} on`],
     ['agents', 'agent', 'Agents', agents.map((a) => a.name || 'No name').join(', ') || 'None on'],
+    ['mail', 'prompt', 'Mail drafts', s.mailOn ? `${waitingMails(data).length} waiting` : 'Off'],
     ['backup', 'redirect', 'Backup and restore', s.lastBackupAt ? `Last backup ${stamp(s.lastBackupAt)}` : 'No backup yet'],
     ['privacy', 'commit', 'Storage and privacy', 'Protect or erase what is on this phone'],
   ];
@@ -70,7 +74,7 @@ function Alerts() {
   const run = (f: () => Promise<void>, said: string) => { setBusy(true); setError(''); f().then(() => toast(said), (e: unknown) => setError(e instanceof Error ? e.message : 'That did not work.')).finally(() => { setBusy(false); setOn(isConnected()); }); };
   return <section class="stack"><h2>Alerts when Oodai is closed</h2>
     {!helperReady() ? <p class="lab">{HELPER ? 'This browser cannot receive alerts. Open Oodai in Chrome, or install it.' : 'These need your own free helper, which is not set up yet. Until then the pop-up appears while Oodai is open.'}</p>
-      : on ? <><p class="note good">This device is connected. Your helper knows the two times, and whether today is planned or closed. It never gets your topics, people or notes.</p>
+      : on ? <><p class="note good">This device is connected. For alerts, your helper knows the two times, and whether today is planned or closed. Nothing about topics, people or notes.</p>
         <div class="bar"><button class="btn ghost" type="button" disabled={busy} onClick={() => run(disconnect, 'Alerts are off')}>Turn off</button><button class="btn" type="button" disabled={busy} onClick={() => run(sendTest, 'Test sent')}>Send a test</button></div></>
       : <><Field id="helper-code" label="Helper code" type="password" value={code} onInput={setCode} hint="The code you chose when setting up the helper." />
         <button class="btn" type="button" disabled={busy || !code.trim()} onClick={() => run(async () => { await connect(code); setCode(''); }, 'Alerts are on')}>Turn on alerts</button></>}
@@ -160,7 +164,7 @@ function Privacy() {
   return <Page title="Storage and privacy" sub={isInstalled() ? 'Installed on this phone' : 'Running in the browser'}>
     <p class={`note ${safe ? 'good' : ''}`}>{safe ? 'Protected: Android will not clear your planner to free space.' : 'Not protected yet: Android may clear it if the phone runs out of space.'}</p>
     {safe === false && <button class="btn" type="button" onClick={() => void protectStorage().then((ok) => { setSafe(ok); if (!ok) toast('Not allowed yet. Install the app, then try again.'); })}>Protect my data</button>}
-    <p>{HELPER ? 'Your topics, people and notes stay on this device. There is no account and no tracking. If you turn on alerts, your own helper is told your reminder times, your time zone and which days are planned or closed, and nothing else. The browser blocks every other site.' : 'The app sends nothing. It has no account, no tracking and no server, and the browser blocks it from contacting other sites.'} Text leaves the phone only when you copy, share, back up or open an agent.</p>
+    <p>{HELPER ? 'Your topics, people and notes stay on this device. There is no account and no tracking. If you turn on alerts, your own helper is told your reminder times, your time zone and which days are planned or closed, and nothing else. If you turn on mail drafts, the facts shown there go through your helper to your Claude account. The browser blocks every other site.' : 'The app sends nothing. It has no account, no tracking and no server, and the browser blocks it from contacting other sites.'} Text leaves the phone only when you copy, share, back up or open an agent.</p>
     <p>Clearing Chrome’s site data or uninstalling may delete everything here. Your backup file is the only other copy.</p>
     <button class="link bad" type="button" onClick={() => setAsk(true)}><Icon name="bin" />Erase everything</button>
     {ask && <Confirm title="Erase everything?" text="All topics, people, agents, settings and the restore copy go from this phone. Backup files you saved stay where they are." yes="Erase" onNo={() => setAsk(false)} onYes={() => { setAsk(false); void disconnect().then(eraseAll).then(() => { toast('Everything was erased'); go('today', true); }); }} />}

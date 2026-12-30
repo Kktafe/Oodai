@@ -3,12 +3,13 @@ import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import { b64 } from '../src/push';
 
 /** Runs the finished bundle in Cloudflare's own engine. Only the push service is a stand-in. */
-const ORIGIN = 'https://owner.github.io', CODE = 'a-long-sample-code', sent: { url: string; auth: string | null; size: number }[] = [];
+const ORIGIN = 'https://owner.github.io', CODE = 'a-long-sample-code', sent: { url: string; auth: string | null; size: number; text: string }[] = [];
 let mf: Miniflare | undefined, url: URL, status = 201;
-const options = (code: string) => convertV4MiniflareOptions({
-    modules: true, scriptPath: 'dist/index.js', compatibilityDate: '2026-09-01', bindings: { APP_ORIGIN: ORIGIN, HELPER_CODE: code },
+const FIRE = 'https://api.anthropic.com/v1/claude_code/routines/trig_sample/fire';
+const options = (code: string, routine = FIRE) => convertV4MiniflareOptions({
+    modules: true, scriptPath: 'dist/index.js', compatibilityDate: '2026-09-01', bindings: { APP_ORIGIN: ORIGIN, HELPER_CODE: code, ROUTINE_URL: routine, ROUTINE_TOKEN: 'sample-token' },
     durableObjects: { CLOCK: { className: 'ReminderClock', useSQLite: true } }, ratelimits: { TRIES: { namespace_id: '1001', simple: { limit: 30, period: 60 } } },
-    outboundService: async (r) => { sent.push({ url: r.url, auth: r.headers.get('Authorization'), size: (await r.arrayBuffer()).byteLength }); return new Reply(null, { status }); },
+    outboundService: async (r) => { const b = await r.arrayBuffer(); sent.push({ url: r.url, auth: r.headers.get('Authorization'), size: b.byteLength, text: new TextDecoder().decode(b) }); return new Reply(null, { status }); },
   });
 beforeAll(async () => {
   mf = new Miniflare(options(CODE));
@@ -61,4 +62,12 @@ it('disconnects every device when the code is changed', async () => {
   const k = await pair(); expect((await call('/day', day(), k)).status).toBe(200);
   await mf!.setOptions(options('another-long-code')); url = await mf!.ready;
   expect((await call('/day', day(), k)).status).toBe(401); await mf!.setOptions(options(CODE)); url = await mf!.ready; expect((await call('/day', day(), k)).status).toBe(200);
+});
+it('passes a mail brief to the owner\'s routine and nowhere else', async () => {
+  const k = await pair(); expect((await call('/mail', { text: 'brief' })).status).toBe(401); expect((await call('/mail', { text: '' }, k)).status).toBe(400);
+  expect((await call('/mail', { text: 'brief' }, k)).status).toBe(204); expect(sent).toHaveLength(1); expect(sent[0]).toMatchObject({ url: FIRE, auth: 'Bearer sample-token', text: '{"text":"brief"}' });
+  for (const [from, to] of [[401, 424], [400, 424], [429, 429], [503, 502]] as const) { status = from; expect((await call('/mail', { text: 'brief' }, k)).status).toBe(to); }
+  sent.length = 0;
+  for (const bad of ['none', 'https://evil.example/v1/claude_code/routines/x/fire', 'https://api.anthropic.com.evil.example/v1/claude_code/routines/x/fire']) { await mf!.setOptions(options(CODE, bad)); url = await mf!.ready; expect((await call('/mail', { text: 'brief' }, k)).status).toBe(409); }
+  expect(sent).toHaveLength(0);
 });

@@ -40,6 +40,7 @@ export function PersonPage({ id }: { id: string }) {
       <div class="stack narrow">
         <Field id="p-name" label="Name" value={p.name} onInput={(name) => set({ name })} />
         <Select id="p-persona" label="Persona" value={p.persona} onChange={(v) => set({ persona: v as PersonaId })} options={PERSONAS.map((k) => [k, personas[k].name])} />
+        <Field id="p-email" label="Mail address" type="email" value={p.email} onInput={(email) => set({ email })} hint="Used only for mail drafts." />
         <Field id="p-zone" label="Time zone" list="zones" value={p.timeZone} placeholder="Asia/Kolkata" onInput={(timeZone) => set({ timeZone })} hint={timeThere(p.timeZone) && `${timeThere(p.timeZone)} there now`} />
         <datalist id="zones">{zones().map((z) => <option key={z} value={z} />)}</datalist>
         <Field id="p-note" label="Note" area value={p.note} onInput={(note) => set({ note })} />

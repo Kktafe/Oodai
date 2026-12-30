@@ -54,3 +54,10 @@ test('without the helper the app keeps working', async ({ page, context }) => {
   await page.goto('./#/day'); await page.getByRole('button', { name: 'Start the day' }).click(); await expect(page.getByText('Day planned')).toBeVisible();
   await page.goto('./#/settings/day'); await page.getByRole('button', { name: 'Send a test' }).click(); await expect(page.getByRole('alert')).toContainText('The helper did not answer');
 });
+test('a mail brief goes through the helper to the routine', async ({ page }) => {
+  await connect(page); await page.goto('./#/settings/mail'); await page.getByRole('switch', { name: /Prepare mail drafts/ }).check();
+  await page.goto('./#/capture'); await page.getByLabel('What just came up?').fill('Load test script'); await page.getByRole('group', { name: 'File as' }).getByRole('button', { name: 'Deploy' }).click(); await page.getByRole('button', { name: 'Open' }).click();
+  await page.locator('#i-who').selectOption('Someone new…'); await page.getByLabel('New person’s name').pressSequentially('Divya'); await page.getByRole('button', { name: 'Mark done' }).click();
+  await page.goto('./#/settings/mail'); await page.getByRole('button', { name: 'Send now' }).click(); await expect(page.getByText(/passed to Claude/)).toBeVisible();
+  const got = (await (await fetch('http://localhost:8788')).json() as { url: string; text: string }[]).filter((x) => x.url.includes('/fire')); expect(got.at(-1)?.text).toContain('Load test script');
+});

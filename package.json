@@ -1,6 +1,6 @@
 {
   "name": "oodai",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Local-only topic planner PWA for one-handed use",
   "license": "MIT",

@@ -1,6 +1,6 @@
 import { TABLES, type Data, type TableName } from '../domain/types';
 
-const NAME = 'oodai', VERSION = 2;
+const NAME = 'oodai', VERSION = 3;
 const failed = (e: DOMException | null, why = 'The planner database did not answer') => new Error(e?.message ?? why, { cause: e });
 let opening: Promise<IDBDatabase> | undefined;
 

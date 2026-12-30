@@ -1,7 +1,7 @@
 import { isDay, isTime } from '../domain/dates';
 import { defaultSettings } from '../domain/defaults';
 import { safeUrl } from '../domain/brief';
-import { ASPECTS, DAY_KINDS, ORIGINS, PERSONAS, TABLES, type AspectId, type Data, type TableName, type Tables } from '../domain/types';
+import { ASPECTS, DAY_KINDS, MAIL_KINDS, ORIGINS, PERSONAS, TABLES, type AspectId, type Data, type TableName, type Tables } from '../domain/types';
 
 /** A backup file is untrusted. Each field is copied by name and type; everything else is dropped. */
 type Raw = Record<string, unknown>;
@@ -32,7 +32,7 @@ const readers: { [K in TableName]: (r: Raw) => Omit<Tables[K], 'id' | 'updatedAt
     agentId: id(r.agentId), agentResult: str(r.agentResult), promptAt: day(r.promptAt), partnerChecks: [0, 1, 2].map((n) => arr(r.partnerChecks)[n] === true), tone: Math.trunc(num(r.tone, 1, 4, 1)),
     prompts: Math.trunc(num(r.prompts, 0, 1e6, 0)), doneAt: timeOrNull(r.doneAt), createdAt: time(r.createdAt),
   }),
-  people: (r) => ({ name: str(r.name), persona: one(r.persona, PERSONAS, 'colleague'), note: str(r.note), timeZone: str(r.timeZone, 64) }),
+  people: (r) => ({ name: str(r.name), persona: one(r.persona, PERSONAS, 'colleague'), email: str(r.email, 254), note: str(r.note), timeZone: str(r.timeZone, 64) }),
   agents: (r) => ({ name: str(r.name), purpose: str(r.purpose), url: safeUrl(str(r.url, 2000)), enabled: bool(r.enabled, true) }),
   templates: (r) => ({
     name: str(r.name), when: str(r.when), uses: Math.trunc(num(r.uses, 0, 1e6, 0)),
@@ -45,13 +45,14 @@ const readers: { [K in TableName]: (r: Raw) => Omit<Tables[K], 'id' | 'updatedAt
     const blocks = arr(r.blocks).filter(isObj).filter((b) => idOk(b.ref)).map((b) => ({ hour: Math.trunc(num(b.hour, 0, 23, 0)), kind: one(b.kind, ['item', 'topic'] as const, 'item'), ref: id(b.ref) }));
     return { kind: one(r.kind, DAY_KINDS, ''), blocks: [...new Map(blocks.map((b) => [b.hour, b])).values()], plannedAt: timeOrNull(r.plannedAt), closedAt: timeOrNull(r.closedAt) };
   },
+  mails: (r) => ({ itemId: id(r.itemId), kind: one(r.kind, MAIL_KINDS, 'progress'), createdAt: time(r.createdAt), sentAt: timeOrNull(r.sentAt) }),
   settings: (r) => {
     const d = defaultSettings(), p = isObj(r.pleats) ? r.pleats : {}, w = isObj(r.review) ? r.review : {};
     const pleats = Object.fromEntries(ASPECTS.map((a) => [a, bool(p[a], true)])) as Record<AspectId, boolean>;
     return {
       theme: one(r.theme, ['kanchi', 'standard'] as const, 'kanchi'), pleats: ASPECTS.some((a) => pleats[a]) ? pleats : d.pleats,
       profileName: str(r.profileName, 200), profileRole: str(r.profileRole, 200), lift: num(r.lift, 0, 80, 0), autoBackup: bool(r.autoBackup),
-      lastBackupAt: timeOrNull(r.lastBackupAt), dayOn: bool(r.dayOn, true), morning: clock(r.morning, d.morning), evening: clock(r.evening, d.evening), hourFrom: Math.trunc(num(r.hourFrom, 0, 12, 8)), hourTo: Math.trunc(num(r.hourTo, 13, 23, 20)), snoozeUntil: time(r.snoozeUntil), tips: bool(r.tips, true),
+      lastBackupAt: timeOrNull(r.lastBackupAt), dayOn: bool(r.dayOn, true), morning: clock(r.morning, d.morning), evening: clock(r.evening, d.evening), hourFrom: Math.trunc(num(r.hourFrom, 0, 12, 8)), hourTo: Math.trunc(num(r.hourTo, 13, 23, 20)), snoozeUntil: time(r.snoozeUntil), tips: bool(r.tips, true), mailOn: bool(r.mailOn, false),
       captureDraft: str(r.captureDraft), captureTopicId: id(r.captureTopicId),
       review: { week: day(w.week), done: arr(w.done).filter((n): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 7).slice(0, 7) },
     };

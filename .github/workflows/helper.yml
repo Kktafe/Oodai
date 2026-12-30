@@ -36,6 +36,8 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       HELPER_CODE: ${{ secrets.HELPER_CODE }}
+      ROUTINE_URL: ${{ secrets.ROUTINE_URL }}
+      ROUTINE_TOKEN: ${{ secrets.ROUTINE_TOKEN }}
       WRANGLER_SEND_METRICS: 'false'
     steps:
       - id: ready
@@ -54,6 +56,6 @@ jobs:
         run: npm ci --ignore-scripts
       - if: steps.ready.outputs.yes
         run: |
-          node -e 'require("fs").writeFileSync(process.env.RUNNER_TEMP + "/secrets.json", JSON.stringify({ HELPER_CODE: process.env.HELPER_CODE }), { mode: 0o600 })'
+          node -e 'require("fs").writeFileSync(process.env.RUNNER_TEMP + "/secrets.json", JSON.stringify(Object.fromEntries(["HELPER_CODE", "ROUTINE_URL", "ROUTINE_TOKEN"].map((k) => [k, process.env[k] || "none"]))), { mode: 0o600 })'
           npx wrangler deploy --var "APP_ORIGIN:https://${GITHUB_REPOSITORY_OWNER,,}.github.io" --secrets-file "$RUNNER_TEMP/secrets.json"
           rm "$RUNNER_TEMP/secrets.json"

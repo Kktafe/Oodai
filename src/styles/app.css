@@ -110,3 +110,4 @@ textarea { display: block; resize: none; overflow: hidden; } input[type=range] {
 .hour .mark { flex: none; width: 44px; min-height: 44px; display: flex; align-items: center; margin-top: 3px; } .badge.personal { width: 42px; height: 42px; background: var(--good-bg); color: var(--good); box-shadow: inset 0 0 0 2px var(--good); }
 .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; } .four button { min-height: 46px; padding: 2px; border-radius: 10px; border: 1.5px solid var(--trim); background: var(--card); font-size: 13px; font-weight: 600; }
 .bar.end { align-items: flex-end; } .bar.end .btn { flex: 0 0 96px; }
+.facts { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 "Segoe UI", sans-serif; margin: 8px 0; }

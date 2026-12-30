@@ -4,6 +4,7 @@ import { autoBackup } from './data/backup';
 import { flush, getSettings, load } from './data/store';
 import { startPwa } from './pwa';
 import { startHelper } from './remote/helper';
+import { startMail } from './remote/mail';
 import './styles/app.css';
 
 const root = document.getElementById('app')!;
@@ -12,5 +13,5 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) void 
 addEventListener('pagehide', () => void flush());
 startPwa();
 // The helper's start only reads this device; it never waits for the network.
-load().then(() => startHelper().catch(() => undefined)).then(() => { applyTheme(getSettings()); root.textContent = ''; render(<App />, root); void autoBackup(); })
+load().then(() => startHelper().catch(() => undefined)).then(() => { applyTheme(getSettings()); root.textContent = ''; render(<App />, root); void autoBackup(); startMail(); })
   .catch(() => { root.textContent = 'Your planner could not be opened. Close other tabs of this app and try again. If you use a private tab, open a normal one.'; });

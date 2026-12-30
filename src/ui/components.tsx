@@ -80,7 +80,7 @@ export function ItemRow({ item, people, to }: { item: Item; people: Person[]; to
 
 /** Text that saves on every keystroke. Grows with its content when `area` is set. */
 export function Field({ id, label: name, value, onInput, area, type = 'text', hint, ...rest }: {
-  id: string; label: string; value: string; onInput: (v: string) => void; area?: boolean; type?: 'text' | 'date' | 'search' | 'url' | 'password'; hint?: string; placeholder?: string; list?: string; autoComplete?: string; maxLength?: number; inputMode?: 'url' | 'text';
+  id: string; label: string; value: string; onInput: (v: string) => void; area?: boolean; type?: 'text' | 'email' | 'date' | 'search' | 'url' | 'password'; hint?: string; placeholder?: string; list?: string; autoComplete?: string; maxLength?: number; inputMode?: 'url' | 'text';
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { const e = ref.current; if (e) { e.style.height = 'auto'; e.style.height = `${e.scrollHeight + 4}px`; } }, [value]);

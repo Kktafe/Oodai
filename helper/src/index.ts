@@ -1,4 +1,5 @@
 import { same } from './auth';
+import { passToClaude } from './claude';
 import { readAddress, readField, readState } from './read';
 import type { ReminderClock } from './reminder-clock';
 
@@ -10,13 +11,16 @@ export interface Env {
   APP_ORIGIN: string;
   /** Typed once on each device to connect it. */
   HELPER_CODE: string;
+  /** The owner's Claude routine for mail drafts. Optional. */
+  ROUTINE_URL?: string;
+  ROUTINE_TOKEN?: string;
 }
-const MAX_BODY = 8192;
+const MAX_BODY = 8192, MAX_MAIL = 65_536;
 
-async function body(r: Request): Promise<unknown> {
-  if (Number(r.headers.get('Content-Length') ?? 0) > MAX_BODY) return undefined;
+async function body(r: Request, max: number): Promise<unknown> {
+  if (Number(r.headers.get('Content-Length') ?? 0) > max) return undefined;
   const t = await r.text();
-  if (t.length > MAX_BODY) return undefined;
+  if (t.length > max) return undefined;
   try { return JSON.parse(t) as unknown; } catch { return undefined; }
 }
 export default {
@@ -28,7 +32,7 @@ export default {
     if (r.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' } });
     if (r.method !== 'POST') return say(405);
     if (!(await env.TRIES.limit({ key: `${path === '/pair' ? 'pair' : 'use'}:${r.headers.get('CF-Connecting-IP') ?? ''}` })).success) return say(429);
-    const clock = env.CLOCK.get(env.CLOCK.idFromName('me')), v = await body(r);
+    const clock = env.CLOCK.get(env.CLOCK.idFromName('me')), v = await body(r, path === '/mail' ? MAX_MAIL : MAX_BODY);
     if (v === undefined) return say(400);
     if (path === '/pair') {
       const code = readField(v, 'code');
@@ -42,6 +46,7 @@ export default {
       case '/address': { const a = readAddress(v); if (!a) return say(400); await clock.setAddress(id, a); return say(204); }
       case '/day': { const s = readState(v, Date.now()); return s ? say(200, await clock.setDay(s)) : say(400); }
       case '/snooze': { const m = readField(v, 'minutes'); return m === 5 || m === 20 ? say(200, { until: await clock.snooze(m) }) : say(400); }
+      case '/mail': { const t = readField(v, 'text'); return typeof t === 'string' && t ? say(await passToClaude(env, t)) : say(400); }
       case '/test': return say(200, { sent: await clock.test(id) });
       case '/unpair': await clock.unpair(id); return say(204);
       default: return say(404);

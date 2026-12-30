@@ -30,4 +30,4 @@ export async function seed(page: Page, theme: 'kanchi' | 'standard' = 'kanchi'):
   await page.reload();
   await page.getByRole('heading', { level: 1 }).waitFor();
 }
-export const PAGES = ['today', 'capture', 'topics', 'topic/t1', 'edit/t1', 'topic/t3', 'edit/t3', 'item/i1', 'item/i3', 'item/i10', 'nudge/i4', 'day', 'day/close', 'day/2026-12-29', 'replan/2026-12-28', 'settings/day', 'mentor', 'people', 'person/p5', 'templates', 'plan/tpl-decision', 'review', 'settings', 'settings/profile', 'settings/appearance', 'settings/pleats', 'settings/agents', 'settings/backup', 'settings/privacy'];
+export const PAGES = ['today', 'capture', 'topics', 'topic/t1', 'edit/t1', 'topic/t3', 'edit/t3', 'item/i1', 'item/i3', 'item/i10', 'nudge/i4', 'day', 'day/close', 'day/2026-12-29', 'replan/2026-12-28', 'settings/day', 'settings/mail', 'mentor', 'people', 'person/p5', 'templates', 'plan/tpl-decision', 'review', 'settings', 'settings/profile', 'settings/appearance', 'settings/pleats', 'settings/agents', 'settings/backup', 'settings/privacy'];

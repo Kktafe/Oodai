@@ -32,11 +32,15 @@ export interface Item extends Rec {
   partnerChecks: boolean[];
   doneAt: number | null; createdAt: number;
 }
-export interface Person extends Rec { name: string; persona: PersonaId; note: string; timeZone: string }
+export interface Person extends Rec { name: string; persona: PersonaId; email: string; note: string; timeZone: string }
 export interface Agent extends Rec { name: string; purpose: string; url: string; enabled: boolean }
 export interface TemplateStep { aspect: AspectId; title: string }
 export interface Template extends Rec { name: string; when: string; steps: TemplateStep[]; uses: number }
 export interface MentorNote extends Rec { text: string; checks: boolean[]; sharedAt: number | null; learned: string; createdAt: number }
+export const MAIL_KINDS = ['assigned', 'progress', 'closed'] as const;
+export type MailKind = (typeof MAIL_KINDS)[number];
+/** A mail to be drafted. It holds no text: that is made from the item when it is sent. */
+export interface Mail extends Rec { itemId: string; kind: MailKind; createdAt: number; sentAt: number | null }
 /** How a day is spent. Empty means the usual: work on Monday to Friday, off at the weekend. */
 export const DAY_KINDS = ['', 'work', 'am', 'pm', 'leave', 'holiday'] as const;
 export type DayKind = (typeof DAY_KINDS)[number];
@@ -56,12 +60,12 @@ export interface Settings extends Rec {
   dayOn: boolean; morning: string; evening: string; hourFrom: number; hourTo: number;
   /** The My day pop-up stays away until this time. */
   snoozeUntil: number;
-  tips: boolean;
+  tips: boolean; mailOn: boolean;
   captureDraft: string; captureTopicId: string;
 }
 export interface Tables {
-  topics: Topic; items: Item; people: Person; agents: Agent; templates: Template; notes: MentorNote; days: DayPlan; settings: Settings;
+  topics: Topic; items: Item; people: Person; agents: Agent; templates: Template; notes: MentorNote; days: DayPlan; mails: Mail; settings: Settings;
 }
 export type TableName = keyof Tables;
-export const TABLES: TableName[] = ['topics', 'items', 'people', 'agents', 'templates', 'notes', 'days', 'settings'];
+export const TABLES: TableName[] = ['topics', 'items', 'people', 'agents', 'templates', 'notes', 'days', 'mails', 'settings'];
 export type Data = { [K in TableName]: Tables[K][] };
